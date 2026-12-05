@@ -224,7 +224,7 @@ export default function VariantLayout({
   const glass = variant === 'c';
   return (
     <div className="v-root v-shell" data-v={variant}>
-            {glass && <LuminaBackdrop tone="dark" />}
+            {glass && <LuminaBackdrop tone="dark" ownPhoto />}
       {!glass && <Sidebar groups={groups} active={active} onChange={onChange} roleLabel={roleLabel} email={email} onSignOut={onSignOut} />}
       <div className="v-col">
         <header className="v-header">

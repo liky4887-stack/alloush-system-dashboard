@@ -52,9 +52,10 @@ void main(){
   gl_FragColor = mix(old, img, param);
 }`;
 
-export default function LuminaBackdrop({ tone, prominent = false }: { tone: 'dark' | 'light'; prominent?: boolean }) {
+export default function LuminaBackdrop({ tone, prominent = false, ownPhoto = false }: { tone: 'dark' | 'light'; prominent?: boolean; ownPhoto?: boolean }) {
   const { lang } = useLang();
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const count = ownPhoto ? 1 : SLIDE_COUNT;
   const goRef = useRef<(i: number) => void>(() => {});
   const [idx, setIdx] = useState(0);
   const [shown, setShown] = useState(0); // text currently displayed (swaps mid-transition)
@@ -123,13 +124,13 @@ export default function LuminaBackdrop({ tone, prominent = false }: { tone: 'dar
       raf = requestAnimationFrame(step);
     };
     goRef.current = go;
-    const schedule = () => { window.clearTimeout(timer); if (reduce || document.hidden) return; timer = window.setTimeout(() => go((current + 1) % SLIDE_COUNT), 6500); };
+    const schedule = () => { window.clearTimeout(timer); if (reduce || document.hidden) return; timer = window.setTimeout(() => go((current + 1) % count), 6500); };
 
     const logo = new Image(); logo.src = '/brand-logo-light.png';
     const start = async () => {
-      const imgs = await Promise.all(PHOTOS.map(loadImg));
+      const imgs = await Promise.all((ownPhoto ? ['/slides/own.jpg'] : PHOTOS).map(loadImg));
       if (!alive) return;
-      for (let i = 0; i < SLIDE_COUNT; i++) textures.push(upload(imgs[i] ? photoCanvas(imgs[i]!, W, H) : drawSlide(i, W, H, logo.complete && logo.naturalWidth ? logo : null)));
+      for (let i = 0; i < count; i++) textures.push(upload(imgs[i] ? photoCanvas(imgs[i]!, W, H) : drawSlide(i, W, H, logo.complete && logo.naturalWidth ? logo : null)));
       resize(); bind(0, 0, 0); schedule();
     };
     if (logo.complete && logo.naturalWidth) start(); else { logo.onload = start; logo.onerror = start; }
@@ -137,7 +138,7 @@ export default function LuminaBackdrop({ tone, prominent = false }: { tone: 'dar
     const onVis = () => { if (document.hidden) window.clearTimeout(timer); else if (!busy) schedule(); };
     document.addEventListener('visibilitychange', onVis); window.addEventListener('resize', resize);
     return () => { alive = false; cancelAnimationFrame(raf); window.clearTimeout(timer); document.removeEventListener('visibilitychange', onVis); window.removeEventListener('resize', resize); };
-  }, []);
+  }, [ownPhoto]);
 
   const [title, desc] = SLIDES[shown][lang];
   const words = (s: string, base: number) => s.split(' ').map((wd, i) => (
@@ -149,15 +150,15 @@ export default function LuminaBackdrop({ tone, prominent = false }: { tone: 'dar
       <canvas ref={canvasRef} className="lumina-canvas" />
       <div className="lumina-scrim" />
       <div className={`lumina-caption${textIn ? ' is-in' : ''}`}>
-        <div className="lumina-count" dir="ltr"><b>{String(idx + 1).padStart(2, '0')}</b><span> / {String(SLIDE_COUNT).padStart(2, '0')}</span></div>
+        {!ownPhoto && <div className="lumina-count" dir="ltr"><b>{String(idx + 1).padStart(2, '0')}</b><span> / {String(SLIDE_COUNT).padStart(2, '0')}</span></div>}
         <div className="lumina-title">{words(title, 0)}</div>
         <div className="lumina-desc">{words(desc, 160)}</div>
       </div>
-      <div className="lumina-nav">
+      {!ownPhoto && <div className="lumina-nav">
         {SLIDES.map((_, i) => (
           <button key={i} type="button" tabIndex={-1} className={i === idx ? 'on' : ''} onClick={() => goRef.current(i)} aria-label={String(i + 1)} />
         ))}
-      </div>
+      </div>}
     </div>
   );
 }

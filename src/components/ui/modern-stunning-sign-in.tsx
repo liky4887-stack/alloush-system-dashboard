@@ -57,7 +57,7 @@ const SignIn1 = () => {
   return (
     <div className="signin-root min-h-screen flex flex-col items-center justify-center bg-[#2a241f] relative overflow-hidden w-full">
 
-      {(VARIANT === 'o' || VARIANT === 'c') && <LuminaBackdrop prominent tone="dark" />}
+      {(VARIANT === 'o' || VARIANT === 'c') && <LuminaBackdrop prominent tone="dark" ownPhoto={VARIANT === 'c'} />}
       <div className="absolute top-5 z-20 ltr:right-5 rtl:left-5">
         <LanguageToggle />
       </div>
