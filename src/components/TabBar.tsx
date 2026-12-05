@@ -1,6 +1,7 @@
 import { LiquidNavbar, LiquidNavItem } from '@/components/ui/liquid-glass-navbar';
 import { LayoutDashboard, Users, Palmtree, UserPlus, ShieldAlert, ShieldX, PlaneTakeoff, ClipboardList } from 'lucide-react';
 import type { Tab } from '@/types';
+import { useLang } from '@/i18n';
 
 interface TabBarProps {
   active: Tab;
@@ -9,17 +10,18 @@ interface TabBarProps {
 }
 
 export default function TabBar({ active, onChange, isHr }: TabBarProps) {
+  const { t } = useLang();
   const tabItems: { id: Tab; label: string; icon: React.ReactNode }[] = [
-    ...(isHr ? [{ id: 'overview' as Tab, label: 'نظرة عامة', icon: <LayoutDashboard size={18} /> }] : []),
-    { id: 'crew-change', label: 'الكرو تشينج', icon: <PlaneTakeoff size={18} /> },
-    { id: 'employees', label: 'الموظفين', icon: <Users size={18} /> },
-    { id: 'vacations', label: 'الإجازات', icon: <Palmtree size={18} /> },
-    { id: 'timesheet', label: 'التايم شيت', icon: <ClipboardList size={18} /> },
-    ...(isHr ? [{ id: 'ended-vacations' as Tab, label: 'الإجازات المنتهية', icon: <Palmtree size={18} /> }] : []),
-    { id: 'emp-requests', label: 'الطلبات', icon: <UserPlus size={18} /> },
+    ...(isHr ? [{ id: 'overview' as Tab, label: t('tab.overview'), icon: <LayoutDashboard size={18} /> }] : []),
+    { id: 'crew-change', label: t('tab.crewChange'), icon: <PlaneTakeoff size={18} /> },
+    { id: 'employees', label: t('tab.employees'), icon: <Users size={18} /> },
+    { id: 'vacations', label: t('tab.vacations'), icon: <Palmtree size={18} /> },
+    { id: 'timesheet', label: t('tab.timesheet'), icon: <ClipboardList size={18} /> },
+    ...(isHr ? [{ id: 'ended-vacations' as Tab, label: t('tab.endedVacations'), icon: <Palmtree size={18} /> }] : []),
+    { id: 'emp-requests', label: t('tab.requests'), icon: <UserPlus size={18} /> },
     ...(isHr ? [
-      { id: 'expiring-docs' as Tab, label: 'التصاريح', icon: <ShieldAlert size={18} /> },
-      { id: 'ended-docs' as Tab, label: 'التصاريح المنتهية', icon: <ShieldX size={18} /> }
+      { id: 'expiring-docs' as Tab, label: t('tab.expiringDocs'), icon: <ShieldAlert size={18} /> },
+      { id: 'ended-docs' as Tab, label: t('tab.endedDocs'), icon: <ShieldX size={18} /> }
     ] : []),
   ];
 
@@ -33,7 +35,7 @@ export default function TabBar({ active, onChange, isHr }: TabBarProps) {
 
   return (
     <div className="flex justify-center mb-6 px-2 md:px-4 w-full">
-      <div className="flex md:hidden w-full overflow-x-auto py-2 px-1 gap-1 snap-x hide-scrollbar" dir="rtl">
+      <div className="flex md:hidden w-full overflow-x-auto py-2 px-1 gap-1 snap-x hide-scrollbar">
         {tabItems.map((t) => (
           <button
             key={t.id}
@@ -50,7 +52,7 @@ export default function TabBar({ active, onChange, isHr }: TabBarProps) {
         ))}
       </div>
 
-      <div className="hidden md:block">
+      <div className="hidden md:block max-w-full overflow-x-auto hide-scrollbar">
         <LiquidNavbar
           items={liquidItems}
           active={activeIndex !== -1 ? activeIndex : 0}

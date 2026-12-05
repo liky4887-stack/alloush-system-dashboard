@@ -1,10 +1,12 @@
 import { useState, useMemo } from 'react';
 import { supabase } from '@/lib/supabase';
 import { Employee } from '@/types';
+import { useLang } from '@/i18n';
 import { ShieldAlert, Calendar, HeartPulse, Check, Edit2, Loader2, X, Search, CalendarDays, Filter } from 'lucide-react';
 import { createPortal } from 'react-dom';
 
 export default function ExpiringDocsTab({ employees, onRefresh }: { employees: Employee[], onRefresh: () => void }) {
+  const { t } = useLang();
   const [search, setSearch] = useState('');
   const [quickFilter, setQuickFilter] = useState('30'); // '30', '60', '90', 'all', 'custom'
   
@@ -87,7 +89,7 @@ export default function ExpiringDocsTab({ employees, onRefresh }: { employees: E
   };
 
   const handleEndAuth = async (emp: Employee) => {
-    if (!window.confirm(`هل أنت متأكد من إنهاء تصريح "${emp.name}"؟`)) return;
+    if (!window.confirm(t('xd.confirmEnd', { name: emp.name }))) return;
     setActionLoading(emp.id);
     await supabase.from('employees').update({ auth_status: 'ended' }).eq('id', emp.id);
     setActionLoading(null);
@@ -113,7 +115,7 @@ export default function ExpiringDocsTab({ employees, onRefresh }: { employees: E
   };
 
   return (
-    <div className="space-y-6" dir="rtl">
+    <div className="space-y-6">
       <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center bg-[#2a241f] p-6 rounded-xl border border-[#524a43] shadow-lg gap-4">
         <div className="flex items-center gap-3">
           <div className="bg-amber-500/20 p-3 rounded-lg text-amber-500">
@@ -121,50 +123,50 @@ export default function ExpiringDocsTab({ employees, onRefresh }: { employees: E
           </div>
           <div>
             <h2 className="text-xl font-bold text-[#f4f0ea] flex items-center gap-3">
-              التصاريح والشهادات الصحية
+              {t('xd.title')}
               <span className="bg-amber-900/30 text-amber-500 px-3 py-1 rounded-full text-sm font-bold border border-amber-900/50">
-                {displayedEmployees.length} موظف
+                {t('common.employeeCount', { n: displayedEmployees.length })}
               </span>
             </h2>
-            <p className="text-sm text-[#a8a19b]">مرتبة حسب الأقرب للانتهاء</p>
+            <p className="text-sm text-[#a8a19b]">{t('xd.sorted')}</p>
           </div>
         </div>
 
         <div className="flex flex-col lg:flex-row gap-3 w-full xl:w-auto">
           <div className="relative flex-1 lg:w-56">
-            <Search className="absolute right-3 top-2.5 text-[#a8a19b]" size={16} />
+            <Search className="absolute end-3 top-2.5 text-[#a8a19b]" size={16} />
             <input
               type="text"
-              placeholder="ابحث بالاسم أو الرقم..."
+              placeholder={t('common.searchByNameOrNumber')}
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="w-full bg-[#2a241f] border border-[#524a43] rounded-lg py-2 pr-9 pl-3 text-sm text-[#f4f0ea] focus:outline-none focus:border-[#d4b896] placeholder-[#a8a19b]"
+              className="w-full bg-[#2a241f] border border-[#524a43] rounded-lg py-2 ps-9 pe-3 text-sm text-[#f4f0ea] focus:outline-none focus:border-[#d4b896] placeholder-[#a8a19b]"
             />
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative">
-              <Filter className="absolute right-3 top-2.5 text-[#a8a19b]" size={16} />
+              <Filter className="absolute end-3 top-2.5 text-[#a8a19b]" size={16} />
               <select
                 value={quickFilter}
                 onChange={handleQuickFilterChange}
-                className="w-full sm:w-auto bg-[#2a241f] border border-[#524a43] rounded-lg py-2 pr-9 pl-3 text-sm text-[#f4f0ea] focus:outline-none focus:border-[#d4b896] appearance-none cursor-pointer"
+                className="w-full sm:w-auto bg-[#2a241f] border border-[#524a43] rounded-lg py-2 ps-9 pe-3 text-sm text-[#f4f0ea] focus:outline-none focus:border-[#d4b896] appearance-none cursor-pointer"
               >
-                <option value="30">تنتهي خلال 30 يوم</option>
-                <option value="60">تنتهي خلال 60 يوم</option>
-                <option value="90">تنتهي خلال 90 يوم</option>
-                <option value="all">عرض الكل</option>
-                <option value="custom" disabled>تاريخ مخصص</option>
+                <option value="30">{t('xd.within30')}</option>
+                <option value="60">{t('xd.within60')}</option>
+                <option value="90">{t('xd.within90')}</option>
+                <option value="all">{t('xd.showAll')}</option>
+                <option value="custom" disabled>{t('xd.customDate')}</option>
               </select>
             </div>
 
             <div className="relative">
-              <CalendarDays className="absolute right-3 top-2.5 text-[#a8a19b]" size={16} />
+              <CalendarDays className="absolute end-3 top-2.5 text-[#a8a19b]" size={16} />
               <input
                 type="date"
                 value={targetDate}
                 onChange={handleDateChange}
-                className="w-full sm:w-auto bg-[#2a241f] border border-[#524a43] rounded-lg py-2 pr-9 pl-3 text-sm text-[#f4f0ea] focus:outline-none focus:border-[#d4b896] cursor-pointer"
+                className="w-full sm:w-auto bg-[#2a241f] border border-[#524a43] rounded-lg py-2 ps-9 pe-3 text-sm text-[#f4f0ea] focus:outline-none focus:border-[#d4b896] cursor-pointer"
                 style={{ colorScheme: 'dark' }}
               />
             </div>
@@ -175,7 +177,7 @@ export default function ExpiringDocsTab({ employees, onRefresh }: { employees: E
       <div className="grid gap-4">
         {displayedEmployees.length === 0 ? (
           <div className="text-center text-[#a8a19b] py-12 bg-[#3a332d] rounded-xl border border-[#524a43]">
-            لا يوجد موظفين تنتهي تصاريحهم قبل هذا التاريخ.
+            {t('xd.noneBefore')}
           </div>
         ) : (
           displayedEmployees.map(emp => {
@@ -201,12 +203,12 @@ export default function ExpiringDocsTab({ employees, onRefresh }: { employees: E
                   <div className={`flex items-center gap-3 px-4 py-2 rounded-lg border ${authColor}`}>
                     <Calendar size={18} />
                     <div className="flex flex-col">
-                      <span className="text-xs opacity-80">انتهاء التصريح</span>
-                      <span className="font-bold text-sm">{emp.auth_expiry_date || 'غير مسجل'}</span>
+                      <span className="text-xs opacity-80">{t('xd.authExpiry')}</span>
+                      <span className="font-bold text-sm">{emp.auth_expiry_date || t('common.notRecorded')}</span>
                     </div>
                     {authDays !== null && (
                       <span className="font-bold text-xs ml-2 bg-black/20 px-2 py-1 rounded">
-                        {authDays > 0 ? `باقي ${authDays} يوم` : `متأخر ${Math.abs(authDays)} يوم`}
+                        {authDays > 0 ? t('xd.daysLeft', { n: authDays }) : t('xd.daysOverdue', { n: Math.abs(authDays) })}
                       </span>
                     )}
                   </div>
@@ -214,12 +216,12 @@ export default function ExpiringDocsTab({ employees, onRefresh }: { employees: E
                   <div className={`flex items-center gap-3 px-4 py-2 rounded-lg border ${healthColor}`}>
                     <HeartPulse size={18} />
                     <div className="flex flex-col">
-                      <span className="text-xs opacity-80">الشهادة الصحية</span>
-                      <span className="font-bold text-sm">{emp.health_cert_expiry_date || 'غير مسجل'}</span>
+                      <span className="text-xs opacity-80">{t('xd.healthCert')}</span>
+                      <span className="font-bold text-sm">{emp.health_cert_expiry_date || t('common.notRecorded')}</span>
                     </div>
                     {healthDays !== null && (
                       <span className="font-bold text-xs ml-2 bg-black/20 px-2 py-1 rounded">
-                        {healthDays > 0 ? `باقي ${healthDays} يوم` : `متأخر ${Math.abs(healthDays)} يوم`}
+                        {healthDays > 0 ? t('xd.daysLeft', { n: healthDays }) : t('xd.daysOverdue', { n: Math.abs(healthDays) })}
                       </span>
                     )}
                   </div>
@@ -227,10 +229,10 @@ export default function ExpiringDocsTab({ employees, onRefresh }: { employees: E
 
                 <div className="flex items-center gap-2 w-full md:w-auto justify-end">
                   <button onClick={() => openEdit(emp)} className="px-4 py-2 bg-[#d4b896] hover:bg-[#c4a886] text-[#2a241f] font-bold rounded-lg text-sm transition-colors flex items-center gap-2">
-                    <Edit2 size={16} /> تجديد
+                    <Edit2 size={16} /> {t('xd.renew')}
                   </button>
                   <button onClick={() => handleEndAuth(emp)} disabled={actionLoading === emp.id} className="px-4 py-2 bg-red-900/30 hover:bg-red-900/50 text-red-400 border border-red-900/50 font-bold rounded-lg text-sm transition-colors flex items-center gap-2 disabled:opacity-50">
-                    {actionLoading === emp.id ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />} إنهاء
+                    {actionLoading === emp.id ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />} {t('xd.end')}
                   </button>
                 </div>
               </div>
@@ -243,26 +245,26 @@ export default function ExpiringDocsTab({ employees, onRefresh }: { employees: E
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-[100] backdrop-blur-sm">
           <div className="bg-[#2a241f] rounded-xl border border-[#524a43] w-full max-w-md p-6 space-y-4 shadow-2xl">
             <div className="flex justify-between items-center mb-4 border-b border-[#524a43] pb-3">
-              <h3 className="text-lg font-bold text-[#f4f0ea]">تجديد التصاريح</h3>
+              <h3 className="text-lg font-bold text-[#f4f0ea]">{t('xd.renewTitle')}</h3>
               <button onClick={() => setEditingEmp(null)} className="text-[#a8a19b] hover:text-[#f4f0ea]"><X size={20} /></button>
             </div>
 
             <div className="text-sm text-zinc-400 mb-4">{editingEmp.name}</div>
 
             <div>
-              <label className="block text-sm font-bold text-[#d4b896] mb-1">تاريخ انتهاء التصريح الجديد</label>
+              <label className="block text-sm font-bold text-[#d4b896] mb-1">{t('xd.newAuthDate')}</label>
               <input type="date" value={editAuthDate} onChange={e => setEditAuthDate(e.target.value)} className="w-full bg-[#3a332d] border border-[#524a43] rounded-lg py-2 px-3 text-[#f4f0ea] focus:border-[#d4b896] focus:outline-none" style={{ colorScheme: 'dark' }} />
             </div>
 
             <div>
-              <label className="block text-sm font-bold text-[#d4b896] mb-1">تاريخ الشهادة الصحية الجديد</label>
+              <label className="block text-sm font-bold text-[#d4b896] mb-1">{t('xd.newHealthDate')}</label>
               <input type="date" value={editHealthDate} onChange={e => setEditHealthDate(e.target.value)} className="w-full bg-[#3a332d] border border-[#524a43] rounded-lg py-2 px-3 text-[#f4f0ea] focus:border-[#d4b896] focus:outline-none" style={{ colorScheme: 'dark' }} />
             </div>
 
             <div className="pt-4 flex justify-end gap-3 mt-4 border-t border-[#524a43]">
-              <button onClick={() => setEditingEmp(null)} className="px-4 py-2 text-[#a8a19b] hover:text-[#f4f0ea]">إلغاء</button>
+              <button onClick={() => setEditingEmp(null)} className="px-4 py-2 text-[#a8a19b] hover:text-[#f4f0ea]">{t('common.cancel')}</button>
               <button onClick={handleExtend} disabled={editLoading} className="bg-[#d4b896] hover:bg-[#c4a886] text-[#2a241f] px-4 py-2 rounded-lg font-bold transition-colors flex items-center gap-2">
-                {editLoading ? <Loader2 className="animate-spin" size={16} /> : 'حفظ التجديد'}
+                {editLoading ? <Loader2 className="animate-spin" size={16} /> : t('xd.saveRenewal')}
               </button>
             </div>
           </div>
