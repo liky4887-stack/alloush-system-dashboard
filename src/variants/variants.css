@@ -462,6 +462,19 @@ html[data-variant="c"] .v-pane [class*="grid-cols"] > [class~="bg-[#3a332d]"]:nt
 html[data-variant="c"] .v-pane [class*="grid-cols"] > [class~="bg-[#3a332d]"]:nth-child(3) { animation-delay: .44s; }
 html[data-variant="c"] .v-pane [class*="grid-cols"] > [class~="bg-[#3a332d]"]:nth-child(4) { animation-delay: .52s; }
 html[data-variant="c"] .signin-card { animation: c-rise .8s cubic-bezier(.2,.7,.2,1) both; }
+
+/* f2. brand watermark: the company logo, half-transparent, slow drift (hybrid C only) */
+html[data-variant="c"] .c-watermark {
+  position: fixed; inset: 0; z-index: 0; margin: auto; width: min(58vmin, 560px); height: auto;
+  opacity: .11; pointer-events: none; user-select: none;
+  animation: c-watermark-drift 48s ease-in-out infinite alternate;
+}
+@keyframes c-watermark-drift {
+  from { transform: translate3d(-1.5vmin, -1vmin, 0) scale(1) rotate(-1.1deg); }
+  to { transform: translate3d(1.5vmin, 1.2vmin, 0) scale(1.045) rotate(1deg); }
+}
+@media (prefers-reduced-motion: reduce) { html[data-variant="c"] .c-watermark { animation: none; } }
+
 @media (prefers-reduced-motion: reduce) {
   html[data-variant="c"] .v-heading, html[data-variant="c"] .v-bubble, html[data-variant="c"] .v-body, html[data-variant="c"] .signin-card, html[data-variant="c"] .v-pane [class*="grid-cols"] > [class~="bg-[#3a332d]"] { animation: none; }
   html[data-variant="c"] .v-pane::after, html[data-variant="c"] .signin-card::after { animation: none; opacity: 0; }
