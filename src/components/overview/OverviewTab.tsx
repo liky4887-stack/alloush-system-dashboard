@@ -1,5 +1,6 @@
 import CountUp from '@/variants/CountUp';
 import CorbelDiagrams from '@/variants/diagrams/CorbelDiagrams';
+import { MiniBars, MiniRing } from '@/variants/diagrams/MiniCharts';
 import { VARIANT } from '@/variants/variant';
 import { useState, useMemo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
@@ -76,6 +77,25 @@ export default function OverviewTab({ requests, employees, onRigClick, onNavigat
     return stats;
   }, [employees]);
 
+  /* Corbel mini diagrams: weekly expiry buckets (next 4 weeks) from the loaded records */
+  const weekly = useMemo(() => {
+    const bucket = (field: 'auth_expiry_date' | 'health_cert_expiry_date') => {
+      const out = [0, 0, 0, 0];
+      const now = Date.now();
+      employees.forEach((e) => {
+        const iso = e[field];
+        if (!iso) return;
+        const d = new Date(iso).getTime();
+        if (isNaN(d)) return;
+        const days = Math.floor((d - now) / 86400000);
+        if (days >= 0 && days < 28) out[Math.floor(days / 7)]++;
+      });
+      return out;
+    };
+    return { auth: bucket('auth_expiry_date'), health: bucket('health_cert_expiry_date') };
+  }, [employees]);
+  const vacationShare = Math.min(1, (Number(dashboardStats.on_vacation_now) || 0) / Math.max(1, totalEmployees));
+
   const filteredEmployees = useMemo(() => {
     const filtered = employees.filter(e => e.name.includes(search) || e.employee_number.includes(search));
     return { items: filtered.slice(0, 50), total: filtered.length };
@@ -135,7 +155,10 @@ export default function OverviewTab({ requests, employees, onRigClick, onNavigat
             <div className="text-[#a8a19b] text-sm font-bold">{t('ov.onVacationNow')}</div>
             <PlaneTakeoff size={24} className="text-amber-500" />
           </div>
-          <div className="text-3xl font-bold text-[#f4f0ea]">{VARIANT === 'c' && !statsLoaded ? <span className="v-skel" aria-busy="true" /> : <CountUp value={Number(dashboardStats.on_vacation_now) || 0} />}</div>
+          <div className="flex items-end justify-between gap-3">
+            <div className="text-3xl font-bold text-[#f4f0ea]">{VARIANT === 'c' && !statsLoaded ? <span className="v-skel" aria-busy="true" /> : <CountUp value={Number(dashboardStats.on_vacation_now) || 0} />}</div>
+            {VARIANT === 'c' && statsLoaded && <span aria-hidden="true" className="cbd"><MiniRing share={vacationShare} /></span>}
+          </div>
         </div>
         
         <div onClick={() => onNavigate('expiring-docs')} className="bg-[#3a332d] border border-[#524a43] rounded-xl p-6 flex flex-col justify-between cursor-pointer transition-all hover:bg-[#4a4038] hover:border-red-500/50 shadow-lg">
@@ -143,7 +166,10 @@ export default function OverviewTab({ requests, employees, onRigClick, onNavigat
             <div className="text-[#a8a19b] text-sm font-bold">{t('ov.expiringDocs')}</div>
             <AlertTriangle size={24} className="text-red-500" />
           </div>
-          <div className="text-3xl font-bold text-[#f4f0ea]">{VARIANT === 'c' && !statsLoaded ? <span className="v-skel" aria-busy="true" /> : <CountUp value={Number(dashboardStats.expiring_docs_30d) || 0} />}</div>
+          <div className="flex items-end justify-between gap-3">
+            <div className="text-3xl font-bold text-[#f4f0ea]">{VARIANT === 'c' && !statsLoaded ? <span className="v-skel" aria-busy="true" /> : <CountUp value={Number(dashboardStats.expiring_docs_30d) || 0} />}</div>
+            {VARIANT === 'c' && statsLoaded && <span aria-hidden="true" className="cbd"><MiniBars values={weekly.auth} /></span>}
+          </div>
         </div>
 
         <div onClick={() => onNavigate('expiring-docs')} className="bg-[#3a332d] border border-[#524a43] rounded-xl p-6 flex flex-col justify-between cursor-pointer transition-all hover:bg-[#4a4038] hover:border-emerald-500/50 shadow-lg">
@@ -151,7 +177,10 @@ export default function OverviewTab({ requests, employees, onRigClick, onNavigat
             <div className="text-[#a8a19b] text-sm font-bold">{t('ov.expiringHealth')}</div>
             <HeartPulse size={24} className="text-emerald-500" />
           </div>
-          <div className="text-3xl font-bold text-[#f4f0ea]">{VARIANT === 'c' && !statsLoaded ? <span className="v-skel" aria-busy="true" /> : <CountUp value={Number(dashboardStats.expiring_health_30d) || 0} />}</div>
+          <div className="flex items-end justify-between gap-3">
+            <div className="text-3xl font-bold text-[#f4f0ea]">{VARIANT === 'c' && !statsLoaded ? <span className="v-skel" aria-busy="true" /> : <CountUp value={Number(dashboardStats.expiring_health_30d) || 0} />}</div>
+            {VARIANT === 'c' && statsLoaded && <span aria-hidden="true" className="cbd"><MiniBars values={weekly.health} /></span>}
+          </div>
         </div>
 
         <div onClick={() => onNavigate('vacations')} className="bg-[#3a332d] border border-[#524a43] rounded-xl p-6 flex flex-col justify-between cursor-pointer transition-all hover:bg-[#4a4038] hover:border-blue-500/50 shadow-lg">

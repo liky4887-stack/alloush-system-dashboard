@@ -589,13 +589,13 @@ html[data-variant="c"] .c-hbars b { font-weight: 700; text-align: end; color: va
 @keyframes c-grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 html[data-variant="c"] .c-vbars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; height: 190px; align-items: end; }
 html[data-variant="c"] .c-vbar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; font-size: 12px; }
-html[data-variant="c"] .c-vbar b { color: var(--gold-hi); font-weight: 700; min-height: 16px; }
+html[data-variant="c"] .c-vbar b { color: #c9dcf0; font-weight: 700; min-height: 16px; }
 html[data-variant="c"] .c-vbar em { font-style: normal; color: #98a6bb; }
 html[data-variant="c"] .c-vbar-stack { display: flex; flex-direction: column; width: 70%; max-width: 44px; min-height: 0; border-radius: 10px 10px 4px 4px; overflow: hidden; transform-origin: bottom; animation: c-grow-y .9s var(--ease) both; flex: 0 1 auto; }
 html[data-variant="c"] .c-vbar-stack:empty, html[data-variant="c"] .c-vbar-stack[style*="height: 0%"] { display: none; }
 @keyframes c-grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-html[data-variant="c"] .c-seg-auth { background: linear-gradient(180deg, var(--gold-hi), var(--gold-lo)); }
-html[data-variant="c"] .c-seg-health { background: rgba(231,201,143,.32); border-bottom: 1px solid rgba(231,201,143,.5); }
+html[data-variant="c"] .c-seg-auth { background: linear-gradient(180deg, #c9dcf0, #8fb4d9 40%, #6d93b8); box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
+html[data-variant="c"] .c-seg-health { background: repeating-linear-gradient(-45deg, rgba(160,195,230,.32) 0 2px, transparent 2px 7px), rgba(160,195,230,.08); border-bottom: 1px solid rgba(160,195,230,.4); }
 html[data-variant="c"] .c-legend { display: flex; gap: 18px; margin-top: var(--sp-3); font-size: 12px; color: #c4cfdf; }
 html[data-variant="c"] .c-legend span { display: inline-flex; align-items: center; gap: 8px; }
 html[data-variant="c"] .c-legend i { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
