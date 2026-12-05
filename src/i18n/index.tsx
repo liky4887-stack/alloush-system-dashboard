@@ -243,6 +243,21 @@ const STRINGS = {
   'ed.subtitle': { ar: 'الموظفون الذين تم إنهاء تصاريحهم', en: 'Employees whose authorizations were ended' },
   'ed.empty': { ar: 'لا توجد تصاريح منتهية.', en: 'No ended authorizations.' },
   'ed.restore': { ar: 'استعادة', en: 'Restore' },
+  // ---- Craft layer (palette, toast, charts) ----
+  'ui.search': { ar: 'بحث سريع', en: 'Quick search' },
+  'ui.palettePlaceholder': { ar: 'ابحث عن موظف أو صفحة...', en: 'Search employees or pages...' },
+  'ui.pages': { ar: 'الصفحات', en: 'Pages' },
+  'ui.employees': { ar: 'الموظفون', en: 'Employees' },
+  'ui.noResults': { ar: 'لا توجد نتائج.', en: 'No results.' },
+  'ui.hintNav': { ar: 'تنقل بالأسهم', en: 'Arrows to move' },
+  'ui.hintOpen': { ar: 'Enter للفتح', en: 'Enter to open' },
+  'ui.hintClose': { ar: 'Esc للإغلاق', en: 'Esc to close' },
+  'ui.saved': { ar: 'تم تنفيذ العملية بنجاح', en: 'Done. Changes saved.' },
+  'ui.chartRigs': { ar: 'الموظفون حسب الحفارة', en: 'Employees by rig' },
+  'ui.chartDocs': { ar: 'انتهاء التصاريح والشهادات الصحية (6 أشهر)', en: 'Authorizations and health certificates expiring (6 months)' },
+  'ui.legendAuth': { ar: 'التصاريح', en: 'Authorizations' },
+  'ui.legendHealth': { ar: 'الشهادات الصحية', en: 'Health certificates' },
+  'ui.chartNoDocs': { ar: 'لا توجد تواريخ انتهاء خلال الأشهر الستة القادمة.', en: 'No expiry dates in the next six months.' },
 } as const;
 
 export type StringKey = keyof typeof STRINGS;

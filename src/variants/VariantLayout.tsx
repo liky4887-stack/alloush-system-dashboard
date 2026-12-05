@@ -1,15 +1,17 @@
 import TabBar from '@/components/TabBar';
 import { glassStyles } from '@/components/ui/adjustable-glass-dashboard';
-import { ReactNode } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import {
   LayoutDashboard, Users, Palmtree, UserPlus, ShieldAlert, ShieldX,
-  PlaneTakeoff, ClipboardList, LogOut,
+  PlaneTakeoff, ClipboardList, LogOut, Search,
 } from 'lucide-react';
-import type { Tab } from '@/types';
+import type { Tab, Employee } from '@/types';
 import { useLang, StringKey } from '@/i18n';
 import LanguageToggle from '@/components/LanguageToggle';
 import type { Variant } from './variant';
 import LuminaBackdrop from './LuminaBackdrop';
+import CommandPalette from './CommandPalette';
+import { ToastHost } from './toast';
 
 interface Props {
   variant: Variant;
@@ -22,6 +24,8 @@ interface Props {
   title: string;
   greeting: string;
   footer: string;
+  employees?: Employee[];
+  onPickEmployee?: (e: Employee) => void;
   children: ReactNode;
 }
 
@@ -169,9 +173,18 @@ function MobileTabs({ groups, active, onChange }: { groups: Group[]; active: Tab
 }
 
 export default function VariantLayout({
-  variant, isHr, active, onChange, roleLabel, email, onSignOut, title, greeting, footer, children,
+  variant, isHr, active, onChange, roleLabel, email, onSignOut, title, greeting, footer, employees = [], onPickEmployee, children,
 }: Props) {
   const { t } = useLang();
+  const [palOpen, setPalOpen] = useState(false);
+  useEffect(() => {
+    if (variant !== 'c') return;
+    const h = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPalOpen((o) => !o); }
+    };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, [variant]);
   const groups = GROUPS
     .map((g) => ({ ...g, items: g.items.filter((i) => isHr || !i.hrOnly) }))
     .filter((g) => g.items.length > 0);
@@ -235,6 +248,11 @@ export default function VariantLayout({
             <span className="font-semibold truncate">{title}</span>
           </div>
           <div className="flex items-center gap-3">
+            {glass && (
+              <button type="button" className="c-search-btn" onClick={() => setPalOpen(true)} aria-label={t('ui.search')}>
+                <Search size={15} /><span>{t('ui.search')}</span><kbd className="c-kbd" dir="ltr">Ctrl K</kbd>
+              </button>
+            )}
             <LanguageToggle />
             <button type="button" onClick={onSignOut} className="v-btn-ink md:hidden">
               <LogOut size={14} className="rtl:rotate-180" /> {t('app.signOut')}
@@ -245,10 +263,16 @@ export default function VariantLayout({
           {!glass && <MobileTabs groups={groups} active={active} onChange={onChange} />}
           {heading}
           {glass && <div className="v-bubble gw-root"><style>{glassStyles}</style><TabBar active={active} onChange={onChange} isHr={isHr} /></div>}
-          <div className={glass ? 'v-pane v-body' : 'v-body-flat'}>{children}</div>
+          <div className={glass ? 'v-pane v-body' : 'v-body-flat'}>{glass ? <div key={active} className="c-page-in">{children}</div> : children}</div>
           {foot}
         </div>
       </div>
+      {glass && (
+        <>
+          <CommandPalette open={palOpen} onClose={() => setPalOpen(false)} pages={groups.flatMap((g) => g.items)} employees={employees} onGo={onChange} onPickEmployee={(e) => onPickEmployee?.(e)} />
+          <ToastHost />
+        </>
+      )}
     </div>
   );
 }

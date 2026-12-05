@@ -20,6 +20,7 @@ import LanguageToggle from '@/components/LanguageToggle';
 import VariantLayout from '@/variants/VariantLayout';
 import LuminaBackdrop from '@/variants/LuminaBackdrop';
 import { VARIANT } from '@/variants/variant';
+import { toast } from '@/variants/toast';
 import { useLang, StringKey } from '@/i18n';
 
 const TAB_TITLE_KEYS: Record<Tab, StringKey> = {
@@ -130,18 +131,25 @@ export default function App() {
   if (loading || !profile) return <div className="min-h-screen bg-background flex justify-center items-center"><GlassReveal21st className="h-[80vh] w-full max-w-lg" background="#2a241f" logoColor="#f4f0ea" look="dark" /></div>;
 
   const isHr = profile.role === 'HR';
+  // Called by tabs right after a successful save/approve; shows a quiet confirmation in the hybrid look.
+  const refreshAfterAction = () => { fetchData(profile.role, profile.rig); if (VARIANT === 'c') toast(t('ui.saved')); };
+  const pickEmployee = (e: Employee) => {
+    const r = (e.rig || '').trim();
+    setTargetRig(!r ? 'UNASSIGNED' : ['ساحة اللهيب','الهيب','laheeb','LAHEEB','لهيب'].includes(r) ? 'LAHEEB' : r);
+    setActiveTab('employees');
+  };
 
   const viewsEl = (
     <>
-              {activeTab === 'overview' && isHr && (<OverviewTab requests={requests} employees={employees} onRigClick={(rig) => { setTargetRig(rig); setActiveTab('employees'); }} onNavigate={handleTabChange} isHr={isHr} onRefresh={() => fetchData(profile.role, profile.rig)} />)}
-              {activeTab === 'crew-change' && (<CrewChangeTab isHr={isHr} userRig={profile.rig} employees={employees} onRefresh={() => fetchData(profile.role, profile.rig)} />)}
-              {activeTab === 'employees' && (<EmployeesTab employees={employees} onRefresh={() => fetchData(profile.role, profile.rig)} isHr={isHr} userRig={profile.rig} initialRig={targetRig} />)}
+              {activeTab === 'overview' && isHr && (<OverviewTab requests={requests} employees={employees} onRigClick={(rig) => { setTargetRig(rig); setActiveTab('employees'); }} onNavigate={handleTabChange} isHr={isHr} onRefresh={refreshAfterAction} />)}
+              {activeTab === 'crew-change' && (<CrewChangeTab isHr={isHr} userRig={profile.rig} employees={employees} onRefresh={refreshAfterAction} />)}
+              {activeTab === 'employees' && (<EmployeesTab employees={employees} onRefresh={refreshAfterAction} isHr={isHr} userRig={profile.rig} initialRig={targetRig} />)}
               {activeTab === 'vacations' && (<VacationsTab isHr={isHr} userRig={profile.rig} employees={employees} />)}
               {activeTab === 'timesheet' && (<TimesheetTab isHr={isHr} userRig={profile.rig} />)}
               {activeTab === 'ended-vacations' && isHr && (<EndedVacationsTab />)}
-              {activeTab === 'emp-requests' && (<EmployeeRequestsTab isHr={isHr} userRig={profile.rig} onRefreshEmployees={() => fetchData(profile.role, profile.rig)} />)}
-              {activeTab === 'expiring-docs' && isHr && (<ExpiringDocsTab employees={employees} onRefresh={() => fetchData(profile.role, profile.rig)} />)}
-              {activeTab === 'ended-docs' && isHr && (<EndedDocsTab employees={employees} onRefresh={() => fetchData(profile.role, profile.rig)} />)}
+              {activeTab === 'emp-requests' && (<EmployeeRequestsTab isHr={isHr} userRig={profile.rig} onRefreshEmployees={refreshAfterAction} />)}
+              {activeTab === 'expiring-docs' && isHr && (<ExpiringDocsTab employees={employees} onRefresh={refreshAfterAction} />)}
+              {activeTab === 'ended-docs' && isHr && (<EndedDocsTab employees={employees} onRefresh={refreshAfterAction} />)}
     </>
   );
 
@@ -158,6 +166,8 @@ export default function App() {
         title={t(TAB_TITLE_KEYS[activeTab])}
         greeting={t('app.welcomeBack', { name: isHr ? t('app.hrAdmin') : t('app.rigSupervisor', { rig: profile.rig ?? '' }) })}
         footer={t('app.liveFooter')}
+        employees={employees}
+        onPickEmployee={pickEmployee}
       >
         {viewsEl}
       </VariantLayout>
