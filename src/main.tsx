@@ -7,6 +7,7 @@ import './variants/variants.css';
 import { VARIANT } from '@/variants/variant';
 
 if (VARIANT === 'o') document.documentElement.dataset.brand = 'o';
+else if (VARIANT === 'c') { document.documentElement.dataset.variant = 'c'; document.documentElement.dataset.brand = 'o'; } // hybrid: original navy/amber theme
 else if (VARIANT) document.documentElement.dataset.variant = VARIANT;
 
 createRoot(document.getElementById('root')!).render(

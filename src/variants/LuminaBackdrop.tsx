@@ -149,7 +149,7 @@ export default function LuminaBackdrop({ tone, prominent = false }: { tone: 'dar
       <canvas ref={canvasRef} className="lumina-canvas" />
       <div className="lumina-scrim" />
       <div className={`lumina-caption${textIn ? ' is-in' : ''}`}>
-        <div className="lumina-count"><b>{String(idx + 1).padStart(2, '0')}</b><span> / {String(SLIDE_COUNT).padStart(2, '0')}</span></div>
+        <div className="lumina-count" dir="ltr"><b>{String(idx + 1).padStart(2, '0')}</b><span> / {String(SLIDE_COUNT).padStart(2, '0')}</span></div>
         <div className="lumina-title">{words(title, 0)}</div>
         <div className="lumina-desc">{words(desc, 160)}</div>
       </div>

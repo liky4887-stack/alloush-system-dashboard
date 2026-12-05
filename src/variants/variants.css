@@ -315,3 +315,15 @@ html[data-variant="c"] .v-pane { background: rgba(255,255,255,.52); }
 html[data-brand="o"] .signin-orb, html[data-variant="c"] .signin-orb { background: #fff; width: 72px; height: 72px; }
 @media (prefers-reduced-motion: reduce) { .lum-word { transition: none; opacity: 1; transform: none; } .lumina-caption { transition: none; } }
 @media (max-width: 767px) { .lumina-caption { max-width: 70vw; } }
+
+/* Hybrid C: original navy/amber theme + the original liquid-glass tab bar, structure kept (header, heading, one glass pane) */
+html[data-variant="c"] .v-pane { background: rgba(10,20,31,.5); border-color: rgba(147,175,205,.16); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+html[data-variant="c"] .v-bubble.gw-root { background: transparent !important; min-height: 0; display: block; padding: 0; margin: 0 0 6px; position: relative; z-index: 1; }
+html[data-variant="c"] .signin-primary { background: var(--v-accent-fill); color: var(--v-on-accent); }
+html[data-variant="c"] .signin-primary:hover { background: var(--v-accent-hover); }
+html[data-variant="c"] [data-v="c"] .v-btn-ink, html[data-variant="c"] .v-btn-ink { background: var(--v-accent-fill); color: var(--v-on-accent); }
+html[data-variant="c"] .signin-secondary { background: rgba(255,255,255,.06); color: var(--v-text); }
+html[data-variant="c"] .signin-field { background: rgba(8,16,25,.55); }
+html[data-variant="c"] .signin-field:focus { background: rgba(8,16,25,.8); }
+html[data-variant="c"] [role="group"][aria-label="Language"] { background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(147,175,205,.2); }
+html[data-variant="c"] .signin-card { background: rgba(20,34,50,.7); border-color: rgba(147,175,205,.2); box-shadow: 0 24px 60px -24px rgba(0,0,0,.6); }

@@ -1,3 +1,5 @@
+import TabBar from '@/components/TabBar';
+import { glassStyles } from '@/components/ui/adjustable-glass-dashboard';
 import { ReactNode } from 'react';
 import {
   LayoutDashboard, Users, Palmtree, UserPlus, ShieldAlert, ShieldX,
@@ -222,8 +224,8 @@ export default function VariantLayout({
   const glass = variant === 'c';
   return (
     <div className="v-root v-shell" data-v={variant}>
-            {glass && <LuminaBackdrop tone="light" />}
-      <Sidebar groups={groups} active={active} onChange={onChange} roleLabel={roleLabel} email={email} onSignOut={onSignOut} />
+            {glass && <LuminaBackdrop tone="dark" />}
+      {!glass && <Sidebar groups={groups} active={active} onChange={onChange} roleLabel={roleLabel} email={email} onSignOut={onSignOut} />}
       <div className="v-col">
         <header className="v-header">
           <div className="flex items-center gap-2 min-w-0 text-[13px]">
@@ -239,8 +241,9 @@ export default function VariantLayout({
           </div>
         </header>
         <div className="v-content">
-          <MobileTabs groups={groups} active={active} onChange={onChange} />
+          {!glass && <MobileTabs groups={groups} active={active} onChange={onChange} />}
           {heading}
+          {glass && <div className="v-bubble gw-root"><style>{glassStyles}</style><TabBar active={active} onChange={onChange} isHr={isHr} /></div>}
           <div className={glass ? 'v-pane v-body' : 'v-body-flat'}>{children}</div>
           {foot}
         </div>
