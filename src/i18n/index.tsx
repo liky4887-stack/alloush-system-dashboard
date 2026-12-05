@@ -23,6 +23,9 @@ const STRINGS = {
   'tab.requests': { ar: 'الطلبات', en: 'Requests' },
   'tab.expiringDocs': { ar: 'التصاريح', en: 'Expiring Documents' },
   'tab.endedDocs': { ar: 'التصاريح المنتهية', en: 'Ended Documents' },
+  'nav.main': { ar: 'الرئيسية', en: 'Main' },
+  'nav.people': { ar: 'الموظفون والإجازات', en: 'People & Leave' },
+  'nav.compliance': { ar: 'التصاريح', en: 'Compliance' },
 
   // ---- Sign in ----
   'signin.hrOption': { ar: 'الموارد البشرية', en: 'HR' },

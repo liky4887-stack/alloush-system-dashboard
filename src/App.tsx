@@ -17,6 +17,8 @@ import { Tab, CpoRequest, Employee } from '@/types';
 import CrewChangeTab from '@/components/crew/CrewChangeTab';
 import TimesheetTab from '@/components/crew/TimesheetTab';
 import LanguageToggle from '@/components/LanguageToggle';
+import VariantLayout from '@/variants/VariantLayout';
+import { VARIANT } from '@/variants/variant';
 import { useLang, StringKey } from '@/i18n';
 
 const TAB_TITLE_KEYS: Record<Tab, StringKey> = {
@@ -128,6 +130,39 @@ export default function App() {
 
   const isHr = profile.role === 'HR';
 
+  const viewsEl = (
+    <>
+              {activeTab === 'overview' && isHr && (<OverviewTab requests={requests} employees={employees} onRigClick={(rig) => { setTargetRig(rig); setActiveTab('employees'); }} onNavigate={handleTabChange} isHr={isHr} onRefresh={() => fetchData(profile.role, profile.rig)} />)}
+              {activeTab === 'crew-change' && (<CrewChangeTab isHr={isHr} userRig={profile.rig} employees={employees} onRefresh={() => fetchData(profile.role, profile.rig)} />)}
+              {activeTab === 'employees' && (<EmployeesTab employees={employees} onRefresh={() => fetchData(profile.role, profile.rig)} isHr={isHr} userRig={profile.rig} initialRig={targetRig} />)}
+              {activeTab === 'vacations' && (<VacationsTab isHr={isHr} userRig={profile.rig} employees={employees} />)}
+              {activeTab === 'timesheet' && (<TimesheetTab isHr={isHr} userRig={profile.rig} />)}
+              {activeTab === 'ended-vacations' && isHr && (<EndedVacationsTab />)}
+              {activeTab === 'emp-requests' && (<EmployeeRequestsTab isHr={isHr} userRig={profile.rig} onRefreshEmployees={() => fetchData(profile.role, profile.rig)} />)}
+              {activeTab === 'expiring-docs' && isHr && (<ExpiringDocsTab employees={employees} onRefresh={() => fetchData(profile.role, profile.rig)} />)}
+              {activeTab === 'ended-docs' && isHr && (<EndedDocsTab employees={employees} onRefresh={() => fetchData(profile.role, profile.rig)} />)}
+    </>
+  );
+
+  if (VARIANT) {
+    return (
+      <VariantLayout
+        variant={VARIANT}
+        isHr={isHr}
+        active={activeTab}
+        onChange={handleTabChange}
+        roleLabel={isHr ? t('app.hrManagement') : t('app.rigSupervisor', { rig: profile.rig ?? '' })}
+        email={session.user.email ?? ''}
+        onSignOut={handleSignOut}
+        title={t(TAB_TITLE_KEYS[activeTab])}
+        greeting={t('app.welcomeBack', { name: isHr ? t('app.hrAdmin') : t('app.rigSupervisor', { rig: profile.rig ?? '' }) })}
+        footer={t('app.liveFooter')}
+      >
+        {viewsEl}
+      </VariantLayout>
+    );
+  }
+
   return (
     <div className="gw-root" data-theme="dark" style={{ '--gw-background': '#2a241f', '--gw-surface': '#3a332d', '--gw-panel': '#3a332d', '--gw-ink': '#f4f0ea', '--gw-muted': '#a8a19b', '--gw-accent': '#d4b896', '--gw-border': '#524a43', '--gw-blur': '12px', '--gw-opacity': '0.35', '--gw-saturation': '1.2', '--gw-edge': '0.4', '--gw-tint': '#4a4038' } as React.CSSProperties}>
       <style>{glassStyles}</style>
@@ -159,17 +194,7 @@ export default function App() {
               </div>
             </div>
             <div className="mb-8"><TabBar active={activeTab} onChange={handleTabChange} isHr={isHr} /></div>
-            <div className="gw-view mt-4 text-[#f4f0ea]">
-              {activeTab === 'overview' && isHr && (<OverviewTab requests={requests} employees={employees} onRigClick={(rig) => { setTargetRig(rig); setActiveTab('employees'); }} onNavigate={handleTabChange} isHr={isHr} onRefresh={() => fetchData(profile.role, profile.rig)} />)}
-              {activeTab === 'crew-change' && (<CrewChangeTab isHr={isHr} userRig={profile.rig} employees={employees} onRefresh={() => fetchData(profile.role, profile.rig)} />)}
-              {activeTab === 'employees' && (<EmployeesTab employees={employees} onRefresh={() => fetchData(profile.role, profile.rig)} isHr={isHr} userRig={profile.rig} initialRig={targetRig} />)}
-              {activeTab === 'vacations' && (<VacationsTab isHr={isHr} userRig={profile.rig} employees={employees} />)}
-              {activeTab === 'timesheet' && (<TimesheetTab isHr={isHr} userRig={profile.rig} />)}
-              {activeTab === 'ended-vacations' && isHr && (<EndedVacationsTab />)}
-              {activeTab === 'emp-requests' && (<EmployeeRequestsTab isHr={isHr} userRig={profile.rig} onRefreshEmployees={() => fetchData(profile.role, profile.rig)} />)}
-              {activeTab === 'expiring-docs' && isHr && (<ExpiringDocsTab employees={employees} onRefresh={() => fetchData(profile.role, profile.rig)} />)}
-              {activeTab === 'ended-docs' && isHr && (<EndedDocsTab employees={employees} onRefresh={() => fetchData(profile.role, profile.rig)} />)}
-            </div>
+            <div className="gw-view mt-4 text-[#f4f0ea]">{viewsEl}</div>
             <footer className="gw-footer text-[#a8a19b]"><span><i className="bg-[#d4b896]" />{t('app.liveFooter')}</span></footer>
           </main>
         </div>
