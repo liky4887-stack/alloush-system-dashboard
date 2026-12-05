@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { Eye, EyeOff, ChevronDown } from 'lucide-react';
 import { useLang } from '@/i18n';
 import LanguageToggle from '@/components/LanguageToggle';
-import BrandBackdrop from '@/variants/BrandBackdrop';
+import LuminaBackdrop from '@/variants/LuminaBackdrop';
 import { VARIANT } from '@/variants/variant';
 
 const RIG_VALUES = ['HR', 'B2', 'B3', 'B5', 'B6', 'B7', 'B8', 'B9', 'B10', 'B11', 'LAHEEB'];
@@ -57,7 +57,7 @@ const SignIn1 = () => {
   return (
     <div className="signin-root min-h-screen flex flex-col items-center justify-center bg-[#2a241f] relative overflow-hidden w-full">
 
-      {(VARIANT === 'o' || VARIANT === 'c') && <BrandBackdrop tone={VARIANT === 'o' ? 'dark' : 'light'} />}
+      {(VARIANT === 'o' || VARIANT === 'c') && <LuminaBackdrop prominent tone={VARIANT === 'o' ? 'dark' : 'light'} />}
       <div className="absolute top-5 z-20 ltr:right-5 rtl:left-5">
         <LanguageToggle />
       </div>
@@ -75,7 +75,7 @@ const SignIn1 = () => {
         
         {/* Logo Orb */}
         <div className="signin-orb flex items-center justify-center w-16 h-16 rounded-full bg-white/10 backdrop-blur-md mb-6 shadow-[inset_0_2px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(0,0,0,0.3)] border border-white/20">
-          <span className="text-xl font-bold text-[#f4f0ea] tracking-widest">H&E</span>
+          {VARIANT === 'o' || VARIANT === 'c' ? <img className="brand-orb-img" src="/brand-logo.png" alt="Faiad Bergin" /> : <span className="text-xl font-bold text-[#f4f0ea] tracking-widest">H&E</span>}
         </div>
         
         {/* Dynamic Title */}

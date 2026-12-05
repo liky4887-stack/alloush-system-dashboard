@@ -18,7 +18,7 @@ import CrewChangeTab from '@/components/crew/CrewChangeTab';
 import TimesheetTab from '@/components/crew/TimesheetTab';
 import LanguageToggle from '@/components/LanguageToggle';
 import VariantLayout from '@/variants/VariantLayout';
-import BrandBackdrop from '@/variants/BrandBackdrop';
+import LuminaBackdrop from '@/variants/LuminaBackdrop';
 import { VARIANT } from '@/variants/variant';
 import { useLang, StringKey } from '@/i18n';
 
@@ -167,7 +167,7 @@ export default function App() {
   return (
     <div className="gw-root" data-theme="dark" style={{ '--gw-background': '#2a241f', '--gw-surface': '#3a332d', '--gw-panel': '#3a332d', '--gw-ink': '#f4f0ea', '--gw-muted': '#a8a19b', '--gw-accent': '#d4b896', '--gw-border': '#524a43', '--gw-blur': '12px', '--gw-opacity': '0.35', '--gw-saturation': '1.2', '--gw-edge': '0.4', '--gw-tint': '#4a4038' } as React.CSSProperties}>
       <style>{glassStyles}</style>
-      {VARIANT === 'o' && <BrandBackdrop tone="dark" />}
+      {VARIANT === 'o' && <LuminaBackdrop tone="dark" />}
       <img className="gw-room" src="https://cdn.21st.dev/assets/mirror/4a/4a0ed73b8ab76bd427aa70ab124329127f3df27cc7f31223a832ed7d28b3dda4.jpg" alt="" />
       <div className="gw-room-shade" aria-hidden="true" />
       <div className="gw-workspace">

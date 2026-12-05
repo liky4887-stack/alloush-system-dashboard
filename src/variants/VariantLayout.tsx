@@ -7,7 +7,7 @@ import type { Tab } from '@/types';
 import { useLang, StringKey } from '@/i18n';
 import LanguageToggle from '@/components/LanguageToggle';
 import type { Variant } from './variant';
-import BrandBackdrop from './BrandBackdrop';
+import LuminaBackdrop from './LuminaBackdrop';
 
 interface Props {
   variant: Variant;
@@ -222,8 +222,7 @@ export default function VariantLayout({
   const glass = variant === 'c';
   return (
     <div className="v-root v-shell" data-v={variant}>
-      {glass && <Mesh />}
-      {glass && <BrandBackdrop tone="light" />}
+            {glass && <LuminaBackdrop tone="light" />}
       <Sidebar groups={groups} active={active} onChange={onChange} roleLabel={roleLabel} email={email} onSignOut={onSignOut} />
       <div className="v-col">
         <header className="v-header">
