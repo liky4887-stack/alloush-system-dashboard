@@ -335,3 +335,40 @@ html[data-variant="c"] .v-pane { background: rgba(8,15,26,.78); border-color: rg
 html[data-variant="c"] .signin-card { background: rgba(9,16,28,.8); }
 html[data-variant="c"] .v-header { text-shadow: 0 1px 8px rgba(0,0,0,.5); }
 html[data-variant="c"] .v-heading { text-shadow: 0 1px 10px rgba(0,0,0,.65); }
+
+/* Hybrid C: dark-tinted glassmorphism (strong blur, thin light rim, top specular, inner glow, depth shadow) */
+html[data-variant="c"] .v-pane,
+html[data-variant="c"] .signin-card {
+  background: linear-gradient(160deg, rgba(40,52,78,.52) 0%, rgba(10,16,30,.62) 55%, rgba(24,12,22,.58) 100%);
+  -webkit-backdrop-filter: blur(26px) saturate(1.5); backdrop-filter: blur(26px) saturate(1.5);
+  border: 1px solid rgba(255,255,255,.17);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.42),
+    inset 0 0 28px rgba(255,255,255,.045),
+    inset 0 -18px 30px -22px rgba(255,150,90,.16),
+    0 30px 70px -26px rgba(0,0,0,.72),
+    0 8px 22px -10px rgba(0,0,0,.45);
+  position: relative;
+}
+html[data-variant="c"] .v-pane::before,
+html[data-variant="c"] .signin-card::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,0) 22%);
+  -webkit-mask: linear-gradient(#000, transparent 60%); mask: linear-gradient(#000, transparent 60%);
+}
+html[data-variant="c"] .v-pane > *, html[data-variant="c"] .signin-card > * { position: relative; }
+/* stat cards and rows inside the pane: lighter glass chips */
+html[data-variant="c"] .v-pane [class~="bg-[#3a332d]"] {
+  background: linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.03));
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border: 1px solid rgba(255,255,255,.14);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 10px 24px -14px rgba(0,0,0,.6);
+}
+html[data-variant="c"] .signin-field { background: rgba(6,12,22,.5); border-color: rgba(255,255,255,.12); box-shadow: inset 0 1px 3px rgba(0,0,0,.35); }
+html[data-variant="c"] .signin-secondary { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); box-shadow: inset 0 1px 0 rgba(255,255,255,.22); }
+@media (prefers-reduced-transparency: reduce) { html[data-variant="c"] .v-pane, html[data-variant="c"] .signin-card { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(10,16,30,.92); } }
+
+/* sky particle layer: top of the picture only, fades out toward the horizon, never intercepts input */
+.sky-sparkles { position: absolute; inset: 0 0 auto 0; height: 56%; pointer-events: none;
+  -webkit-mask: linear-gradient(#000 55%, transparent); mask: linear-gradient(#000 55%, transparent); }
+.sky-sparkles-canvas, .sky-sparkles canvas { width: 100% !important; height: 100% !important; }

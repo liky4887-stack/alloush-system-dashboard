@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLang } from '@/i18n';
+import SkySparkles from './SkySparkles';
 import { drawSlide, SLIDE_COUNT } from './luminaSlides';
 
 /**
@@ -149,6 +150,7 @@ export default function LuminaBackdrop({ tone, prominent = false, ownPhoto = fal
     <div className={`lumina lumina--${tone}${prominent ? ' lumina--hero' : ''}`} aria-hidden="true">
       <canvas ref={canvasRef} className="lumina-canvas" />
       <div className="lumina-scrim" />
+      {ownPhoto && <SkySparkles />}
       <div className={`lumina-caption${textIn ? ' is-in' : ''}`}>
         {!ownPhoto && <div className="lumina-count" dir="ltr"><b>{String(idx + 1).padStart(2, '0')}</b><span> / {String(SLIDE_COUNT).padStart(2, '0')}</span></div>}
         <div className="lumina-title">{words(title, 0)}</div>
