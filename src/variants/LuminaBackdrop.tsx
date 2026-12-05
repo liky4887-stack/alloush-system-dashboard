@@ -53,7 +53,7 @@ void main(){
   gl_FragColor = mix(old, img, param);
 }`;
 
-export default function LuminaBackdrop({ tone, prominent = false, ownPhoto = false }: { tone: 'dark' | 'light'; prominent?: boolean; ownPhoto?: boolean }) {
+export default function LuminaBackdrop({ tone, prominent = false, ownPhoto = false, plain = false }: { tone: 'dark' | 'light'; prominent?: boolean; ownPhoto?: boolean; plain?: boolean }) {
   const { lang } = useLang();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const count = ownPhoto ? 1 : SLIDE_COUNT;
@@ -129,7 +129,7 @@ export default function LuminaBackdrop({ tone, prominent = false, ownPhoto = fal
 
     const logo = new Image(); logo.src = '/brand-logo-light.png';
     const start = async () => {
-      const imgs = await Promise.all((ownPhoto ? ['/slides/own.jpg'] : PHOTOS).map(loadImg));
+      const imgs = await Promise.all((ownPhoto ? [plain ? '/slides/own-plain.jpg' : '/slides/own.jpg'] : PHOTOS).map(loadImg));
       if (!alive) return;
       for (let i = 0; i < count; i++) textures.push(upload(imgs[i] ? photoCanvas(imgs[i]!, W, H) : drawSlide(i, W, H, logo.complete && logo.naturalWidth ? logo : null)));
       resize(); bind(0, 0, 0); schedule();

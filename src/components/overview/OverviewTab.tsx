@@ -1,3 +1,4 @@
+import CountUp from '@/variants/CountUp';
 import { useState, useMemo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { CpoRequest, Employee, Tab } from '@/types';
@@ -130,7 +131,7 @@ export default function OverviewTab({ requests, employees, onRigClick, onNavigat
             <div className="text-[#a8a19b] text-sm font-bold">{t('ov.onVacationNow')}</div>
             <PlaneTakeoff size={24} className="text-amber-500" />
           </div>
-          <div className="text-3xl font-bold text-[#f4f0ea]">{dashboardStats.on_vacation_now}</div>
+          <div className="text-3xl font-bold text-[#f4f0ea]"><CountUp value={Number(dashboardStats.on_vacation_now) || 0} /></div>
         </div>
         
         <div onClick={() => onNavigate('expiring-docs')} className="bg-[#3a332d] border border-[#524a43] rounded-xl p-6 flex flex-col justify-between cursor-pointer transition-all hover:bg-[#4a4038] hover:border-red-500/50 shadow-lg">
@@ -138,7 +139,7 @@ export default function OverviewTab({ requests, employees, onRigClick, onNavigat
             <div className="text-[#a8a19b] text-sm font-bold">{t('ov.expiringDocs')}</div>
             <AlertTriangle size={24} className="text-red-500" />
           </div>
-          <div className="text-3xl font-bold text-[#f4f0ea]">{dashboardStats.expiring_docs_30d}</div>
+          <div className="text-3xl font-bold text-[#f4f0ea]"><CountUp value={Number(dashboardStats.expiring_docs_30d) || 0} /></div>
         </div>
 
         <div onClick={() => onNavigate('expiring-docs')} className="bg-[#3a332d] border border-[#524a43] rounded-xl p-6 flex flex-col justify-between cursor-pointer transition-all hover:bg-[#4a4038] hover:border-emerald-500/50 shadow-lg">
@@ -146,7 +147,7 @@ export default function OverviewTab({ requests, employees, onRigClick, onNavigat
             <div className="text-[#a8a19b] text-sm font-bold">{t('ov.expiringHealth')}</div>
             <HeartPulse size={24} className="text-emerald-500" />
           </div>
-          <div className="text-3xl font-bold text-[#f4f0ea]">{dashboardStats.expiring_health_30d}</div>
+          <div className="text-3xl font-bold text-[#f4f0ea]"><CountUp value={Number(dashboardStats.expiring_health_30d) || 0} /></div>
         </div>
 
         <div onClick={() => onNavigate('vacations')} className="bg-[#3a332d] border border-[#524a43] rounded-xl p-6 flex flex-col justify-between cursor-pointer transition-all hover:bg-[#4a4038] hover:border-blue-500/50 shadow-lg">
@@ -154,7 +155,7 @@ export default function OverviewTab({ requests, employees, onRigClick, onNavigat
             <div className="text-[#a8a19b] text-sm font-bold">{t('ov.pendingVacations')}</div>
             <Clock size={24} className="text-blue-500" />
           </div>
-          <div className="text-3xl font-bold text-[#f4f0ea]">{dashboardStats.pending_vacations}</div>
+          <div className="text-3xl font-bold text-[#f4f0ea]"><CountUp value={Number(dashboardStats.pending_vacations) || 0} /></div>
         </div>
       </div>
 

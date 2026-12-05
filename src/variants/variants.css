@@ -420,3 +420,95 @@ html[data-variant="c"] button:focus-visible, html[data-variant="c"] a:focus-visi
 html[data-variant="c"] .v-pane svg { stroke-width: 1.75; }
 html[data-variant="c"] .v-footer { color: var(--c-t3); }
 @media (prefers-reduced-motion: reduce) { html[data-variant="c"] * { transition-duration: .01ms !important; } }
+
+/* ===== Hybrid C premium pass: one restrained palette, medallion icons, motion ===== */
+html[data-variant="c"] { --gold: #e7c98f; --gold-d: #c9a25e; --rose: #d9988e; --sage: #a9c4b2; }
+/* a. app view: company caption hides (was cut behind the pane), logo lives in the header */
+html[data-variant="c"] .lumina:not(.lumina--hero) .lumina-caption { display: none; }
+.v-hdr-logo { height: 26px; width: auto; opacity: .92; margin-inline-end: 6px; filter: drop-shadow(0 1px 6px rgba(0,0,0,.4)); }
+/* b. palette: rainbow accents become champagne gold, meaning kept with muted tints */
+html[data-variant="c"] [class*="text-amber-"], html[data-variant="c"] [class*="text-blue-"], html[data-variant="c"] [class*="text-indigo-"], html[data-variant="c"] [class*="text-sky-"], html[data-variant="c"] [class*="text-yellow-"] { color: var(--gold) !important; }
+html[data-variant="c"] [class*="text-red-"], html[data-variant="c"] [class*="text-rose-"], html[data-variant="c"] [class*="text-orange-"] { color: var(--rose) !important; }
+html[data-variant="c"] [class*="text-emerald-"], html[data-variant="c"] [class*="text-green-"] { color: var(--sage) !important; }
+html[data-variant="c"] [class*="bg-red-"], html[data-variant="c"] [class*="bg-emerald-"], html[data-variant="c"] [class*="bg-green-"], html[data-variant="c"] [class*="bg-blue-"], html[data-variant="c"] [class*="bg-amber-"] { background-color: rgba(231,201,143,.10) !important; border-color: rgba(231,201,143,.28) !important; }
+html[data-variant="c"] [class*="hover:border-red-"]:hover, html[data-variant="c"] [class*="hover:border-emerald-"]:hover, html[data-variant="c"] [class*="hover:border-blue-"]:hover, html[data-variant="c"] [class*="hover:border-amber-"]:hover { border-color: rgba(231,201,143,.55) !important; }
+/* c. stat icons: thin gold line icons in glass medallions */
+html[data-variant="c"] .v-pane [class*="grid-cols"] > [class~="bg-[#3a332d]"] svg {
+  box-sizing: content-box; width: 20px; height: 20px; padding: 10px; stroke-width: 1.4; border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.22), rgba(255,255,255,.04) 70%);
+  border: 1px solid rgba(231,201,143,.38);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 6px 14px -6px rgba(0,0,0,.55), 0 0 18px -6px rgba(231,201,143,.35);
+}
+html[data-variant="c"] .v-pane [class*="grid-cols"] > [class~="bg-[#3a332d]"] svg.text-red-500 { border-color: rgba(217,152,142,.45); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 6px 14px -6px rgba(0,0,0,.55), 0 0 18px -6px rgba(217,152,142,.4); }
+html[data-variant="c"] .v-pane [class*="grid-cols"] > [class~="bg-[#3a332d]"] > div:first-child { align-items: center; }
+html[data-variant="c"] .v-pane [class*="grid-cols"] > [class~="bg-[#3a332d]"] .text-3xl { font-size: 38px; font-weight: 600; letter-spacing: -.01em; line-height: 1; background: linear-gradient(180deg, #fff, var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+/* d. refined dividers */
+html[data-variant="c"] .signin-card hr, html[data-variant="c"] .v-pane hr, html[data-variant="c"] .v-pane [class*="border-b"] { border-color: transparent !important; border-image: linear-gradient(90deg, transparent, rgba(231,201,143,.38), transparent) 1; }
+/* e. moving light sheen on glass (slow, subtle) */
+html[data-variant="c"] .v-pane::after, html[data-variant="c"] .signin-card::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(115deg, transparent 38%, rgba(255,240,215,.07) 48%, rgba(255,240,215,.12) 50%, rgba(255,240,215,.07) 52%, transparent 62%) 130% 0 / 260% 100% no-repeat;
+  animation: c-sheen 11s ease-in-out infinite;
+}
+@keyframes c-sheen { 0%, 20% { background-position: 130% 0; } 70%, 100% { background-position: -40% 0; } }
+/* f. entrance: staggered fade + rise */
+@keyframes c-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+html[data-variant="c"] .v-heading, html[data-variant="c"] .v-bubble { animation: c-rise .7s cubic-bezier(.2,.7,.2,1) both; }
+html[data-variant="c"] .v-bubble { animation-delay: .08s; }
+html[data-variant="c"] .v-body { animation: c-rise .8s cubic-bezier(.2,.7,.2,1) .16s both; }
+html[data-variant="c"] .v-pane [class*="grid-cols"] > [class~="bg-[#3a332d]"] { animation: c-rise .7s cubic-bezier(.2,.7,.2,1) both; }
+html[data-variant="c"] .v-pane [class*="grid-cols"] > [class~="bg-[#3a332d]"]:nth-child(1) { animation-delay: .28s; }
+html[data-variant="c"] .v-pane [class*="grid-cols"] > [class~="bg-[#3a332d]"]:nth-child(2) { animation-delay: .36s; }
+html[data-variant="c"] .v-pane [class*="grid-cols"] > [class~="bg-[#3a332d]"]:nth-child(3) { animation-delay: .44s; }
+html[data-variant="c"] .v-pane [class*="grid-cols"] > [class~="bg-[#3a332d]"]:nth-child(4) { animation-delay: .52s; }
+html[data-variant="c"] .signin-card { animation: c-rise .8s cubic-bezier(.2,.7,.2,1) both; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-variant="c"] .v-heading, html[data-variant="c"] .v-bubble, html[data-variant="c"] .v-body, html[data-variant="c"] .signin-card, html[data-variant="c"] .v-pane [class*="grid-cols"] > [class~="bg-[#3a332d]"] { animation: none; }
+  html[data-variant="c"] .v-pane::after, html[data-variant="c"] .signin-card::after { animation: none; opacity: 0; }
+}
+
+/* ===== Hybrid C: Apple-informed system pass (one token set) =====
+   Principles (HIG: Materials, Typography, Color/Branding, Motion, Layout): layered translucent materials for depth;
+   slightly heavier text on glass; accent only for primary actions/status; one hue per meaning; spring-like ease without overshoot;
+   generous spacing, continuous (large-radius) corners. No Apple fonts/assets used; the app's own Thmanyah/system fonts stay. */
+html[data-variant="c"] {
+  --ease: cubic-bezier(.32,.72,0,1);
+  --r-sm: 12px; --r-md: 16px; --r-lg: 24px;
+  --sp-1: 8px; --sp-2: 12px; --sp-3: 16px; --sp-4: 24px; --sp-5: 32px;
+  --gold-hi: #f2d29a; --gold-lo: #d6a65e;
+  /* no red/blue/green: status uses gold family only, meaning carried by icon + label */
+  --rose: #e2b891; --sage: #ddd6c4;
+  --v-red: var(--rose); --v-red-soft: rgba(226,184,145,.14); --v-green: var(--sage); --v-green-soft: rgba(221,214,196,.12);
+  --v-amber: var(--gold); --v-amber-soft: rgba(231,201,143,.12);
+}
+html[data-variant="c"] body { font-size: 15px; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+html[data-variant="c"] .v-pane { border-radius: var(--r-lg); font-weight: 500; }
+html[data-variant="c"] .v-body { padding: var(--sp-4); }
+html[data-variant="c"] .v-pane [class~="rounded-xl"], html[data-variant="c"] .v-pane [class~="rounded-lg"] { border-radius: var(--r-md); }
+html[data-variant="c"] .v-pane .space-y-8 > * + * { margin-top: var(--sp-5); }
+/* controls */
+html[data-variant="c"] .v-pane button, html[data-variant="c"] .v-btn-ink, html[data-variant="c"] .signin-primary, html[data-variant="c"] .signin-secondary {
+  transition: transform .35s var(--ease), background-color .25s var(--ease), border-color .25s var(--ease), box-shadow .3s var(--ease), opacity .25s;
+}
+html[data-variant="c"] .v-pane button:active, html[data-variant="c"] .v-btn-ink:active, html[data-variant="c"] .signin-primary:active { transform: scale(.97); }
+html[data-variant="c"] .v-pane button[class*="bg-amber-"], html[data-variant="c"] .v-pane button[class*="bg-[#d4b896]"], html[data-variant="c"] .v-btn-ink, html[data-variant="c"] .signin-primary {
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold-lo)) !important; color: #1c1408 !important; border: 0 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 10px 22px -10px rgba(214,166,94,.7);
+}
+html[data-variant="c"] .v-pane button[class*="border"]:not([class*="bg-amber"]):not([class*="bg-[#d4b896]"]) { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.16); color: var(--c-t1); }
+html[data-variant="c"] .v-pane button[class*="border"]:not([class*="bg-amber"]):hover { background: rgba(255,255,255,.13); border-color: rgba(231,201,143,.45); }
+/* rows and cards: hover lifts like a pointer-highlight */
+html[data-variant="c"] .v-pane [class*="border-[#524a43]"], html[data-variant="c"] .v-pane [class~="border"] { border-color: rgba(220,230,245,.14); transition: background-color .3s var(--ease), border-color .3s var(--ease), transform .4s var(--ease), box-shadow .3s var(--ease); }
+html[data-variant="c"] .v-pane [class*="cursor-pointer"]:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -18px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.16); }
+/* badges/pills: one quiet style */
+html[data-variant="c"] .v-pane [class*="rounded-full"][class*="px-"], html[data-variant="c"] .v-pane [class*="rounded"][class*="text-xs"][class*="px-"] { background: rgba(231,201,143,.10) !important; border: 1px solid rgba(231,201,143,.26) !important; color: var(--gold) !important; font-weight: 600; }
+/* tabs bar hairline and page rhythm */
+html[data-variant="c"] .v-heading { margin-bottom: var(--sp-3); }
+html[data-variant="c"] .v-bubble { margin-bottom: var(--sp-3); }
+/* thin scrollbars */
+html[data-variant="c"] ::-webkit-scrollbar { width: 8px; height: 8px; }
+html[data-variant="c"] ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18); border-radius: 8px; }
+/* Latin gets Apple-like tight tracking at larger sizes; Arabic never */
+html[dir="ltr"][data-variant="c"] .v-pane { letter-spacing: -.006em; }
+html[dir="ltr"][data-variant="c"] .v-pane h2, html[dir="ltr"][data-variant="c"] .v-pane h3 { letter-spacing: -.012em; }
+@media (prefers-reduced-motion: reduce) { html[data-variant="c"] .v-pane [class*="cursor-pointer"]:hover, html[data-variant="c"] .v-pane button:active { transform: none; } }

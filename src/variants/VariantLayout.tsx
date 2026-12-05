@@ -224,11 +224,12 @@ export default function VariantLayout({
   const glass = variant === 'c';
   return (
     <div className="v-root v-shell" data-v={variant}>
-            {glass && <LuminaBackdrop tone="dark" ownPhoto />}
+            {glass && <LuminaBackdrop tone="dark" ownPhoto plain />}
       {!glass && <Sidebar groups={groups} active={active} onChange={onChange} roleLabel={roleLabel} email={email} onSignOut={onSignOut} />}
       <div className="v-col">
         <header className="v-header">
           <div className="flex items-center gap-2 min-w-0 text-[13px]">
+            {glass && <img src="/brand-logo-light.png" alt="" className="v-hdr-logo" />}
             <span className="v-muted truncate" dir="ltr">H&amp;E Associate</span>
             <span className="v-muted rtl:rotate-180">/</span>
             <span className="font-semibold truncate">{title}</span>
