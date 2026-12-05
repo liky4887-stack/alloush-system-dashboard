@@ -1,5 +1,5 @@
 import CountUp from '@/variants/CountUp';
-import OverviewCharts from '@/variants/OverviewCharts';
+import CorbelDiagrams from '@/variants/diagrams/CorbelDiagrams';
 import { VARIANT } from '@/variants/variant';
 import { useState, useMemo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
@@ -163,7 +163,7 @@ export default function OverviewTab({ requests, employees, onRigClick, onNavigat
         </div>
       </div>
 
-      {VARIANT === 'c' && <OverviewCharts employees={employees} />}
+      {VARIANT === 'c' && <CorbelDiagrams employees={employees} onNavigate={onNavigate} />}
 
       <div className="bg-[#3a332d] border border-[#524a43] rounded-xl p-6 shadow-lg">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-4">

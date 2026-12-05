@@ -258,6 +258,25 @@ const STRINGS = {
   'ui.legendAuth': { ar: 'التصاريح', en: 'Authorizations' },
   'ui.legendHealth': { ar: 'الشهادات الصحية', en: 'Health certificates' },
   'ui.chartNoDocs': { ar: 'لا توجد تواريخ انتهاء خلال الأشهر الستة القادمة.', en: 'No expiry dates in the next six months.' },
+
+  // ---- Corbel diagrams (hybrid C overview) ----
+  'dia.gaugeTitle': { ar: 'اكتمال السجلات', en: 'Record completeness' },
+  'dia.gaugeTip': { ar: 'نسبة الموظفين الذين لديهم حفارة ووظيفة وجنسية وتاريخا انتهاء (التصريح والشهادة الصحية) مسجلة.', en: 'Share of employees with a rig, a position, a nationality and both expiry dates (authorization and health certificate) recorded.' },
+  'dia.of100': { ar: 'من 100 نقطة', en: 'of 100 points' },
+  'dia.gaugeNote': { ar: '{n} من {m} سجلاً مكتملاً', en: '{n} of {m} records complete' },
+  'dia.gaugeSub': { ar: 'أكمل بيانات الموظفين الناقصة من صفحة الموظفين.', en: 'Fill in the missing records from the Employees page.' },
+  'dia.seeEmployees': { ar: 'عرض الموظفين', en: 'See employees' },
+  'dia.joinersTitle': { ar: 'الموظفون الجدد حسب الشهر', en: 'New joiners by month' },
+  'dia.joinersTip': { ar: 'عدد الموظفين حسب شهر التعيين. {n} موظفاً بدون تاريخ تعيين مسجل.', en: 'Employees by joining month. {n} employees have no recorded joining date.' },
+  'dia.joiners': { ar: 'الموظفون الجدد', en: 'Joiners' },
+  'dia.vsLastYear': { ar: 'مقارنة بالعام الماضي', en: 'vs last year' },
+  'dia.soFar': { ar: '{n} حتى الآن هذا العام', en: '{n} so far this year' },
+  'dia.inYear': { ar: '{n} في {y}', en: '{n} in {y}' },
+  'dia.avg': { ar: 'المتوسط {n}', en: 'avg {n}' },
+  'dia.yearLabel': { ar: 'السنة', en: 'Year' },
+  'dia.splitTitle': { ar: 'توزيع الموظفين', en: 'Workforce split' },
+  'dia.splitTip': { ar: 'الموظفون الحاليون حسب حالة التعيين على الحفارات.', en: 'Current employees by rig assignment status.' },
+  'dia.onRigs': { ar: 'على الحفارات', en: 'On rigs' },
 } as const;
 
 export type StringKey = keyof typeof STRINGS;

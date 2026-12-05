@@ -4,6 +4,7 @@ import App from './App.tsx';
 import { LanguageProvider } from '@/i18n';
 import './index.css';
 import './variants/variants.css';
+import './variants/diagrams/diagrams.css';
 import { VARIANT } from '@/variants/variant';
 
 if (VARIANT === 'o') document.documentElement.dataset.brand = 'o';
