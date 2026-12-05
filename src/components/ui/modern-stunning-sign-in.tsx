@@ -6,6 +6,8 @@ import { supabase } from '@/lib/supabase';
 import { Eye, EyeOff, ChevronDown } from 'lucide-react';
 import { useLang } from '@/i18n';
 import LanguageToggle from '@/components/LanguageToggle';
+import BrandBackdrop from '@/variants/BrandBackdrop';
+import { VARIANT } from '@/variants/variant';
 
 const RIG_VALUES = ['HR', 'B2', 'B3', 'B5', 'B6', 'B7', 'B8', 'B9', 'B10', 'B11', 'LAHEEB'];
 
@@ -55,6 +57,7 @@ const SignIn1 = () => {
   return (
     <div className="signin-root min-h-screen flex flex-col items-center justify-center bg-[#2a241f] relative overflow-hidden w-full">
 
+      {(VARIANT === 'o' || VARIANT === 'c') && <BrandBackdrop tone={VARIANT === 'o' ? 'dark' : 'light'} />}
       <div className="absolute top-5 z-20 ltr:right-5 rtl:left-5">
         <LanguageToggle />
       </div>

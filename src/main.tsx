@@ -6,7 +6,8 @@ import './index.css';
 import './variants/variants.css';
 import { VARIANT } from '@/variants/variant';
 
-if (VARIANT) document.documentElement.dataset.variant = VARIANT;
+if (VARIANT === 'o') document.documentElement.dataset.brand = 'o';
+else if (VARIANT) document.documentElement.dataset.variant = VARIANT;
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
