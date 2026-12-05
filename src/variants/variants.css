@@ -512,3 +512,8 @@ html[data-variant="c"] ::-webkit-scrollbar-thumb { background: rgba(255,255,255,
 html[dir="ltr"][data-variant="c"] .v-pane { letter-spacing: -.006em; }
 html[dir="ltr"][data-variant="c"] .v-pane h2, html[dir="ltr"][data-variant="c"] .v-pane h3 { letter-spacing: -.012em; }
 @media (prefers-reduced-motion: reduce) { html[data-variant="c"] .v-pane [class*="cursor-pointer"]:hover, html[data-variant="c"] .v-pane button:active { transform: none; } }
+
+/* Hybrid C: stat cards are label + number only (owner: no icons) */
+html[data-variant="c"] .v-pane [class*="grid-cols"] > [class~="bg-[#3a332d]"] svg { display: none; }
+html[data-variant="c"] .v-pane [class*="grid-cols"] > [class~="bg-[#3a332d]"] > div:first-child { margin-bottom: var(--sp-3); }
+html[data-variant="c"] .v-pane [class*="grid-cols"] > [class~="bg-[#3a332d]"] { gap: var(--sp-2); }
