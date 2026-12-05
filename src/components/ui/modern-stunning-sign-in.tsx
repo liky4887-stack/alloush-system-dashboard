@@ -4,22 +4,13 @@ import * as React from "react";
 import { useState } from "react";
 import { supabase } from '@/lib/supabase';
 import { Eye, EyeOff, ChevronDown } from 'lucide-react';
+import { useLang } from '@/i18n';
+import LanguageToggle from '@/components/LanguageToggle';
 
-const RIG_OPTIONS = [
-  { value: 'HR', label: 'HR (الموارد البشرية)' },
-  { value: 'B2', label: 'B2' },
-  { value: 'B3', label: 'B3' },
-  { value: 'B5', label: 'B5' },
-  { value: 'B6', label: 'B6' },
-  { value: 'B7', label: 'B7' },
-  { value: 'B8', label: 'B8' },
-  { value: 'B9', label: 'B9' },
-  { value: 'B10', label: 'B10' },
-  { value: 'B11', label: 'B11' },
-  { value: 'LAHEEB', label: 'ساحة اللهيب' },
-];
+const RIG_VALUES = ['HR', 'B2', 'B3', 'B5', 'B6', 'B7', 'B8', 'B9', 'B10', 'B11', 'LAHEEB'];
 
 const SignIn1 = () => {
+  const { t, dir } = useLang();
   const [group, setGroup] = React.useState("HR");
   const [password, setPassword] = React.useState("");
   const [showPassword, setShowPassword] = React.useState(false);
@@ -28,7 +19,7 @@ const SignIn1 = () => {
 
   const handleSignIn = async () => {
     if (!password) {
-      setError("Please enter the password.");
+      setError(t('signin.enterPassword'));
       return;
     }
     
@@ -49,14 +40,24 @@ const SignIn1 = () => {
     }
   };
 
+  const getRigLabel = (value: string) => {
+    if (value === 'HR') return t('signin.hrOption');
+    if (value === 'LAHEEB') return t('signin.laheebOption');
+    return value;
+  };
+
   const getDisplayTitle = () => {
-    if (group === 'HR') return 'HR Management';
-    if (group === 'LAHEEB') return 'Laheeb Yard Supervisor';
-    return `Rig ${group} Supervisor`;
+    if (group === 'HR') return t('app.hrManagement');
+    if (group === 'LAHEEB') return t('signin.laheebTitle');
+    return t('app.rigSupervisor', { rig: group });
   };
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-[#2a241f] relative overflow-hidden w-full">
+
+      <div className="absolute top-5 z-20 ltr:right-5 rtl:left-5">
+        <LanguageToggle />
+      </div>
       
       {/* Background Image with Dark Overlay */}
       <img 
@@ -80,7 +81,7 @@ const SignIn1 = () => {
         </h2>
         
         {/* Form */}
-        <div className="flex flex-col w-full gap-4" dir="ltr">
+        <div className="flex flex-col w-full gap-4" dir={dir}>
           <div className="w-full flex flex-col gap-4">
             
             {/* Group Selector Dropdown */}
@@ -90,28 +91,28 @@ const SignIn1 = () => {
                 onChange={(e) => setGroup(e.target.value)}
                 className="w-full px-5 py-3.5 rounded-xl bg-black/20 backdrop-blur-md border border-white/10 text-[#f4f0ea] text-sm focus:outline-none focus:border-[#d4b896]/50 focus:bg-black/40 transition-all appearance-none cursor-pointer shadow-inner"
               >
-                {RIG_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value} className="bg-[#2a241f] text-[#f4f0ea]">
-                    {opt.label}
+                {RIG_VALUES.map((value) => (
+                  <option key={value} value={value} className="bg-[#2a241f] text-[#f4f0ea]">
+                    {getRigLabel(value)}
                   </option>
                 ))}
               </select>
-              <ChevronDown className="absolute right-4 top-4 text-white/50 pointer-events-none" size={16} />
+              <ChevronDown className="absolute end-4 top-4 text-white/50 pointer-events-none" size={16} />
             </div>
 
             {/* Password Input with Eye Toggle */}
             <div className="relative">
               <input
-                placeholder="Password"
+                placeholder={t('signin.password')}
                 type={showPassword ? "text" : "password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-5 py-3.5 rounded-xl bg-black/20 backdrop-blur-md border border-white/10 text-[#f4f0ea] placeholder-white/40 text-sm focus:outline-none focus:border-[#d4b896]/50 focus:bg-black/40 transition-all pr-12 shadow-inner"
+                className="w-full px-5 py-3.5 rounded-xl bg-black/20 backdrop-blur-md border border-white/10 text-[#f4f0ea] placeholder-white/40 text-sm focus:outline-none focus:border-[#d4b896]/50 focus:bg-black/40 transition-all pe-12 shadow-inner"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 top-3.5 text-white/50 hover:text-[#f4f0ea] transition-colors"
+                className="absolute end-4 top-3.5 text-white/50 hover:text-[#f4f0ea] transition-colors"
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
@@ -130,7 +131,7 @@ const SignIn1 = () => {
               disabled={loading}
               className="w-full bg-[#d4b896] text-[#2a241f] font-bold px-5 py-3.5 rounded-xl shadow-[0_4px_14px_rgba(212,184,150,0.3)] hover:bg-[#c4a886] hover:shadow-[0_6px_20px_rgba(212,184,150,0.4)] transition-all text-sm disabled:opacity-50"
             >
-              {loading ? 'Signing in...' : 'Sign in'}
+              {loading ? t('signin.signingIn') : t('signin.signIn')}
             </button>
             
             {/* Google Sign In */}
@@ -140,7 +141,7 @@ const SignIn1 = () => {
                 alt="Google"
                 className="w-5 h-5 drop-shadow"
               />
-              Continue with Google
+              {t('signin.google')}
             </button>
           </div>
         </div>
@@ -149,7 +150,7 @@ const SignIn1 = () => {
       {/* Footer Text */}
       <div className="relative z-10 mt-8 text-center">
         <p className="text-white/40 text-xs font-medium tracking-wide">
-          H&E Associate · Management System
+          {t('signin.footer')}
         </p>
       </div>
     </div>

@@ -3,9 +3,11 @@ import { createPortal } from 'react-dom';
 import { supabase } from '@/lib/supabase';
 import { VacationRequest, Employee, TravelMode } from '@/types';
 import { LIBYA_DESTINATIONS, INTERNATIONAL_DESTINATIONS } from '@/data/mock';
+import { useLang } from '@/i18n';
 import { Loader2, CheckCircle2, XCircle, Clock, MapPin, Plane, Hotel, X, Trash2 } from 'lucide-react';
 
 export default function VacationsTab({ isHr, userRig, employees }: { isHr: boolean, userRig: string | null, employees: Employee[] }) {
+  const { t, destLabel } = useLang();
   const [tab, setTab] = useState<'pending' | 'approved' | 'denied'>('pending');
   const [requests, setRequests] = useState<VacationRequest[]>([]);
   const [loading, setLoading] = useState(true);
@@ -54,7 +56,7 @@ export default function VacationsTab({ isHr, userRig, employees }: { isHr: boole
   };
 
   const handleStopVacation = async (id: string) => {
-    if (!window.confirm("هل أنت متأكد من إنهاء هذه الإجازة؟ سيتم تسجيل تاريخ العودة للعمل.")) return;
+    if (!window.confirm(t('vac.confirmEnd'))) return;
     setActionLoading(id);
     await supabase.from('vacation_requests').update({
       status: 'completed',
@@ -65,7 +67,7 @@ export default function VacationsTab({ isHr, userRig, employees }: { isHr: boole
   };
 
   const handleDeletePermanent = async (id: string) => {
-    if (!window.confirm("هل أنت متأكد من حذف هذا الطلب نهائياً من السجلات؟")) return;
+    if (!window.confirm(t('vac.confirmDelete'))) return;
     setActionLoading(id);
     await supabase.from('vacation_requests').delete().eq('id', id);
     setActionLoading(null);
@@ -73,7 +75,7 @@ export default function VacationsTab({ isHr, userRig, employees }: { isHr: boole
   };
 
   const handleClearAll = async () => {
-    if (!window.confirm("هل أنت متأكد من مسح جميع الإجازات المرفوضة نهائياً؟ لا يمكن التراجع عن هذا الإجراء.")) return;
+    if (!window.confirm(t('vac.confirmClearDenied'))) return;
     setIsClearing(true);
     await supabase.from('vacation_requests').delete().eq('status', 'denied');
     setIsClearing(false);
@@ -122,22 +124,22 @@ export default function VacationsTab({ isHr, userRig, employees }: { isHr: boole
   };
 
   return (
-    <div className="space-y-6" dir="rtl">
+    <div className="space-y-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-[#524a43] pb-2 gap-4">
         <div className="flex gap-2 overflow-x-auto">
-          {(['pending', 'approved', 'denied'] as const).map((t) => (
-            <button key={t} onClick={() => setTab(t)} className={`px-4 py-2 rounded-lg font-medium text-sm transition-colors whitespace-nowrap flex items-center gap-2 ${tab === t ? 'bg-[#d4b896] text-[#2a241f] shadow-md' : 'text-[#a8a19b] hover:bg-[#3a332d] hover:text-[#f4f0ea]'}`}>
-              {t === 'pending' && <Clock size={16} />}
-              {t === 'approved' && <CheckCircle2 size={16} />}
-              {t === 'denied' && <XCircle size={16} />}
-              {t === 'pending' ? 'قيد الانتظار' : t === 'approved' ? 'مقبولة' : 'مرفوضة'}
+          {(['pending', 'approved', 'denied'] as const).map((st) => (
+            <button key={st} onClick={() => setTab(st)} className={`px-4 py-2 rounded-lg font-medium text-sm transition-colors whitespace-nowrap flex items-center gap-2 ${tab === st ? 'bg-[#d4b896] text-[#2a241f] shadow-md' : 'text-[#a8a19b] hover:bg-[#3a332d] hover:text-[#f4f0ea]'}`}>
+              {st === 'pending' && <Clock size={16} />}
+              {st === 'approved' && <CheckCircle2 size={16} />}
+              {st === 'denied' && <XCircle size={16} />}
+              {st === 'pending' ? t('common.pending') : st === 'approved' ? t('common.approvedF') : t('common.rejectedF')}
             </button>
           ))}
         </div>
 
         {isHr && tab === 'denied' && requests.length > 0 && (
           <button onClick={handleClearAll} disabled={isClearing} className="bg-red-900/30 hover:bg-red-900/50 text-red-400 border border-red-900/50 px-4 py-2 rounded-lg text-sm font-bold transition-colors flex items-center gap-2 disabled:opacity-50">
-            {isClearing ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />} مسح الكل
+            {isClearing ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />} {t('common.clearAll')}
           </button>
         )}
       </div>
@@ -145,7 +147,7 @@ export default function VacationsTab({ isHr, userRig, employees }: { isHr: boole
       {loading ? (
         <div className="flex justify-center py-12"><Loader2 className="animate-spin text-[#d4b896]" size={32} /></div>
       ) : requests.length === 0 ? (
-        <div className="text-center text-[#a8a19b] py-12 bg-[#3a332d] rounded-xl border border-[#524a43]">لا توجد طلبات في هذا القسم.</div>
+        <div className="text-center text-[#a8a19b] py-12 bg-[#3a332d] rounded-xl border border-[#524a43]">{t('vac.empty')}</div>
       ) : (
         <div className="grid gap-4">
           {requests.map((req) => (
@@ -157,26 +159,26 @@ export default function VacationsTab({ isHr, userRig, employees }: { isHr: boole
                 </div>
                 <div className={`px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 border ${req.status === 'pending' ? 'bg-amber-900/20 text-amber-500 border-amber-900/30' : req.status === 'approved' ? 'bg-emerald-900/20 text-emerald-400 border-emerald-900/30' : 'bg-red-900/20 text-red-400 border-red-900/30'}`}>
                   {req.status === 'pending' ? <Clock size={14}/> : req.status === 'approved' ? <CheckCircle2 size={14}/> : <XCircle size={14}/>}
-                  {req.status === 'pending' ? 'قيد الانتظار' : req.status === 'approved' ? 'مقبولة' : 'مرفوضة'}
+                  {req.status === 'pending' ? t('common.pending') : req.status === 'approved' ? t('common.approvedF') : t('common.rejectedF')}
                 </div>
               </div>
 
               {req.status === 'approved' && (
                 <div className="flex flex-wrap gap-4 text-sm text-[#f4f0ea] bg-[#2a241f] p-3 rounded-lg mb-4 border border-[#524a43]">
-                  <div className="flex items-center gap-1.5"><Plane size={16} className="text-[#d4b896]"/> {req.travel_mode === 'car' ? 'سيارة' : req.travel_mode === 'fly' ? 'طيران' : 'مختلط'}</div>
+                  <div className="flex items-center gap-1.5"><Plane size={16} className="text-[#d4b896]"/> {req.travel_mode === 'car' ? t('vac.car') : req.travel_mode === 'fly' ? t('vac.fly') : t('vac.mixed')}</div>
                   <div className="flex items-center gap-1.5"><MapPin size={16} className="text-[#d4b896]"/> {req.route_stops?.join(' ← ')}</div>
-                  <div className="flex items-center gap-1.5"><Plane size={16} className={req.flight_ticket_confirmed ? 'text-[#d4b896]' : 'text-[#a8a19b]'}/> تذكرة</div>
-                  <div className="flex items-center gap-1.5"><Hotel size={16} className={req.hotel_confirmed ? 'text-[#d4b896]' : 'text-[#a8a19b]'}/> فندق</div>
+                  <div className="flex items-center gap-1.5"><Plane size={16} className={req.flight_ticket_confirmed ? 'text-[#d4b896]' : 'text-[#a8a19b]'}/> {t('vac.ticket')}</div>
+                  <div className="flex items-center gap-1.5"><Hotel size={16} className={req.hotel_confirmed ? 'text-[#d4b896]' : 'text-[#a8a19b]'}/> {t('vac.hotel')}</div>
                 </div>
               )}
 
               {isHr && req.status === 'pending' && (
                 <div className="flex flex-wrap gap-2 mt-4 border-t border-[#524a43] pt-4">
                   <button onClick={() => openApproveModal(req)} className="bg-[#d4b896] hover:bg-[#c4a886] text-[#2a241f] px-4 py-2 rounded-lg text-sm font-bold transition-colors shadow-sm">
-                    قبول وتفصيل السفر
+                    {t('vac.approveAndDetail')}
                   </button>
                   <button onClick={() => handleDeny(req.id)} disabled={actionLoading === req.id} className="bg-red-900/30 hover:bg-red-900/50 text-red-400 border border-red-900/50 px-4 py-2 rounded-lg text-sm font-bold transition-colors flex items-center gap-2 disabled:opacity-50">
-                    {actionLoading === req.id ? <Loader2 size={16} className="animate-spin" /> : <XCircle size={16} />} رفض الطلب
+                    {actionLoading === req.id ? <Loader2 size={16} className="animate-spin" /> : <XCircle size={16} />} {t('vac.rejectRequest')}
                   </button>
                 </div>
               )}
@@ -184,7 +186,7 @@ export default function VacationsTab({ isHr, userRig, employees }: { isHr: boole
               {isHr && req.status === 'approved' && (
                 <div className="flex flex-wrap gap-2 mt-4 border-t border-[#524a43] pt-4">
                   <button onClick={() => handleStopVacation(req.id)} disabled={actionLoading === req.id} className="bg-red-900/30 hover:bg-red-900/50 text-red-400 border border-red-900/50 px-4 py-2 rounded-lg text-sm font-bold transition-colors flex items-center gap-2 disabled:opacity-50">
-                    {actionLoading === req.id ? <Loader2 size={16} className="animate-spin" /> : <XCircle size={16} />} إنهاء الإجازة
+                    {actionLoading === req.id ? <Loader2 size={16} className="animate-spin" /> : <XCircle size={16} />} {t('vac.endVacation')}
                   </button>
                 </div>
               )}
@@ -192,7 +194,7 @@ export default function VacationsTab({ isHr, userRig, employees }: { isHr: boole
               {isHr && req.status === 'denied' && (
                 <div className="flex flex-wrap gap-2 mt-4 border-t border-[#524a43] pt-4">
                   <button onClick={() => handleDeletePermanent(req.id)} disabled={actionLoading === req.id} className="bg-[#2a241f] hover:bg-[#1C1815] text-[#a8a19b] border border-[#524a43] px-4 py-2 rounded-lg text-sm font-bold transition-colors flex items-center gap-2 disabled:opacity-50">
-                    {actionLoading === req.id ? <Loader2 className="animate-spin" size={16} /> : <Trash2 size={16} />} حذف نهائي
+                    {actionLoading === req.id ? <Loader2 className="animate-spin" size={16} /> : <Trash2 size={16} />} {t('common.deleteFinal')}
                   </button>
                 </div>
               )}
@@ -205,7 +207,7 @@ export default function VacationsTab({ isHr, userRig, employees }: { isHr: boole
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-[100] backdrop-blur-sm">
           <div className="bg-[#2a241f] rounded-xl border border-[#524a43] w-full max-w-md p-6 space-y-4 shadow-2xl">
             <div className="flex justify-between items-center mb-4 border-b border-[#524a43] pb-3">
-              <h3 className="text-lg font-bold text-[#f4f0ea]">تفاصيل السفر والموافقة</h3>
+              <h3 className="text-lg font-bold text-[#f4f0ea]">{t('vac.travelDetails')}</h3>
               <button onClick={() => setEditingReq(null)} className="text-[#a8a19b] hover:text-[#f4f0ea] transition-colors"><X size={20} /></button>
             </div>
 
@@ -213,48 +215,48 @@ export default function VacationsTab({ isHr, userRig, employees }: { isHr: boole
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-bold text-[#d4b896] mb-1">تاريخ الخروج (المتوقع)</label>
+                <label className="block text-sm font-bold text-[#d4b896] mb-1">{t('vac.expectedDeparture')}</label>
                 <input type="date" value={editStartDate} onChange={e => setEditStartDate(e.target.value)} className="w-full bg-[#3a332d] border border-[#524a43] rounded-lg py-2 px-3 text-[#f4f0ea]" style={{ colorScheme: 'dark' }} />
               </div>
               <div>
-                <label className="block text-sm font-bold text-[#d4b896] mb-1">تاريخ العودة (المتوقع)</label>
+                <label className="block text-sm font-bold text-[#d4b896] mb-1">{t('vac.expectedReturn')}</label>
                 <input type="date" value={editEndDate} onChange={e => setEditEndDate(e.target.value)} className="w-full bg-[#3a332d] border border-[#524a43] rounded-lg py-2 px-3 text-[#f4f0ea]" style={{ colorScheme: 'dark' }} />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-bold text-[#d4b896] mb-1">الوجهة النهائية</label>
+              <label className="block text-sm font-bold text-[#d4b896] mb-1">{t('vac.finalDestination')}</label>
               <select value={editDestination} onChange={e => setEditDestination(e.target.value)} className="w-full bg-[#3a332d] border border-[#524a43] rounded-lg py-2 px-3 text-[#f4f0ea] focus:outline-none focus:border-[#d4b896] appearance-none">
-                <option value="" disabled>اختر الوجهة...</option>
-                <optgroup label="داخل ليبيا">{LIBYA_DESTINATIONS.map(d => <option key={d} value={d}>{d}</option>)}</optgroup>
-                <optgroup label="دولي">{INTERNATIONAL_DESTINATIONS.map(d => <option key={d} value={d}>{d}</option>)}</optgroup>
+                <option value="" disabled>{t('vac.chooseDestination')}</option>
+                <optgroup label={t('vac.insideLibya')}>{LIBYA_DESTINATIONS.map(d => <option key={d} value={d}>{destLabel(d)}</option>)}</optgroup>
+                <optgroup label={t('vac.international')}>{INTERNATIONAL_DESTINATIONS.map(d => <option key={d} value={d}>{destLabel(d)}</option>)}</optgroup>
               </select>
             </div>
 
             <div>
-              <label className="block text-sm font-bold text-[#d4b896] mb-1">طريقة السفر</label>
+              <label className="block text-sm font-bold text-[#d4b896] mb-1">{t('vac.travelMode')}</label>
               <select value={editTravelMode} onChange={e => setEditTravelMode(e.target.value as TravelMode)} className="w-full bg-[#3a332d] border border-[#524a43] rounded-lg py-2 px-3 text-[#f4f0ea] focus:outline-none focus:border-[#d4b896] appearance-none">
-                <option value="fly">طيران مباشر</option>
-                <option value="road_half_fly">نصف الطريق ثم طيران</option>
-                <option value="car">سيارة</option>
+                <option value="fly">{t('vac.directFlight')}</option>
+                <option value="road_half_fly">{t('vac.halfRoad')}</option>
+                <option value="car">{t('vac.byCar')}</option>
               </select>
             </div>
 
             <div className="flex gap-6 mt-2">
               <label className="flex items-center gap-2 cursor-pointer text-[#f4f0ea]">
                 <input type="checkbox" checked={editFlight} onChange={e => setEditFlight(e.target.checked)} className="w-4 h-4 rounded border-[#524a43] bg-[#3a332d] text-[#d4b896] focus:ring-[#d4b896]" />
-                <Plane size={16} /> تأكيد التذكرة
+                <Plane size={16} /> {t('vac.confirmTicket')}
               </label>
               <label className="flex items-center gap-2 cursor-pointer text-[#f4f0ea]">
                 <input type="checkbox" checked={editHotel} onChange={e => setEditHotel(e.target.checked)} className="w-4 h-4 rounded border-[#524a43] bg-[#3a332d] text-[#d4b896] focus:ring-[#d4b896]" />
-                <Hotel size={16} /> تأكيد الفندق
+                <Hotel size={16} /> {t('vac.confirmHotel')}
               </label>
             </div>
 
             <div className="pt-4 flex justify-end gap-3 mt-4 border-t border-[#524a43]">
-              <button onClick={() => setEditingReq(null)} className="px-4 py-2 text-[#a8a19b] hover:text-[#f4f0ea] transition-colors">إلغاء</button>
+              <button onClick={() => setEditingReq(null)} className="px-4 py-2 text-[#a8a19b] hover:text-[#f4f0ea] transition-colors">{t('common.cancel')}</button>
               <button onClick={handleApprove} disabled={actionLoading === editingReq.id || !editDestination} className="bg-[#d4b896] hover:bg-[#c4a886] text-[#2a241f] px-4 py-2 rounded-lg font-bold transition-colors flex items-center gap-2 disabled:opacity-50">
-                {actionLoading === editingReq.id ? <Loader2 className="animate-spin" size={16} /> : 'موافقة وحفظ'}
+                {actionLoading === editingReq.id ? <Loader2 className="animate-spin" size={16} /> : t('vac.approveAndSave')}
               </button>
             </div>
           </div>

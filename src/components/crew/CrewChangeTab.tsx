@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { supabase } from '@/lib/supabase';
 import { CrewChangeRow, Employee } from '@/types';
+import { useLang } from '@/i18n';
 import { Loader2, PlaneLanding, PlaneTakeoff, CalendarDays, Edit2, Plus, X, Search } from 'lucide-react';
 
 interface Props {
@@ -12,6 +13,7 @@ interface Props {
 }
 
 export default function CrewChangeTab({ isHr, userRig, employees, onRefresh }: Props) {
+  const { t } = useLang();
   const [rows, setRows] = useState<CrewChangeRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
@@ -49,7 +51,7 @@ export default function CrewChangeTab({ isHr, userRig, employees, onRefresh }: P
   }, [isHr, userRig]);
 
   const handleSignOff = async (id: string) => {
-    if (!window.confirm('هل أنت متأكد من تسجيل خروج الموظف للحفارة (بداية الأجازة)؟')) return;
+    if (!window.confirm(t('cc.confirmSignOff'))) return;
     setActionLoading(id);
     const { error } = await supabase.rpc('hr_sign_off_vacation', { p_request_id: id });
     setActionLoading(null);
@@ -58,7 +60,7 @@ export default function CrewChangeTab({ isHr, userRig, employees, onRefresh }: P
   };
 
   const handleSignOn = async (id: string) => {
-    if (!window.confirm('هل أنت متأكد من تسجيل رجوع الموظف للحفارة (نهاية الأجازة)؟')) return;
+    if (!window.confirm(t('cc.confirmSignOn'))) return;
     setActionLoading(id);
     const { error } = await supabase.rpc('hr_sign_on_vacation', { p_request_id: id });
     setActionLoading(null);
@@ -67,7 +69,7 @@ export default function CrewChangeTab({ isHr, userRig, employees, onRefresh }: P
   };
 
   const handleAddVacation = async () => {
-    if (!selectedEmp || !startDate || !endDate) return alert('يرجى اختيار الموظف وتحديد التواريخ');
+    if (!selectedEmp || !startDate || !endDate) return alert(t('cc.selectEmpAndDates'));
     setActionLoading('new');
     
     // نضيف الطلب كـ approved مباشرة عشان يظهر في الكرو تشينج
@@ -127,11 +129,11 @@ export default function CrewChangeTab({ isHr, userRig, employees, onRefresh }: P
   if (loading) return <div className="flex justify-center py-12"><Loader2 className="animate-spin text-[#d4b896]" size={32} /></div>;
 
   return (
-    <div className="space-y-8" dir="rtl">
+    <div className="space-y-8">
       {isHr && (
         <div className="flex justify-end">
           <button onClick={() => { setIsAdding(true); setSelectedEmp(null); setStartDate(''); setEndDate(''); setSearch(''); }} className="bg-[#d4b896] hover:bg-[#c4a886] text-[#2a241f] px-4 py-2 rounded-lg font-bold transition-colors flex items-center gap-2 shadow-md">
-            <Plus size={18} /> إضافة أجازة جديدة
+            <Plus size={18} /> {t('cc.addVacation')}
           </button>
         </div>
       )}
@@ -142,13 +144,13 @@ export default function CrewChangeTab({ isHr, userRig, employees, onRefresh }: P
           <div className="bg-[#2a241f] px-6 py-4 border-b border-[#524a43] flex justify-between items-center">
             <h2 className="text-lg font-bold text-[#f4f0ea] flex items-center gap-2">
               <PlaneTakeoff className="text-amber-500" />
-              قريب ينزل أجازة (في الحفارة)
+              {t('cc.departingTitle')}
             </h2>
-            <span className="bg-amber-900/30 text-amber-400 text-xs font-bold px-3 py-1 rounded-full border border-amber-900/50">{departures.length} موظف</span>
+            <span className="bg-amber-900/30 text-amber-400 text-xs font-bold px-3 py-1 rounded-full border border-amber-900/50">{t('common.employeeCount', { n: departures.length })}</span>
           </div>
           <div className="p-4 space-y-3 max-h-[600px] overflow-y-auto">
             {departures.length === 0 ? (
-              <div className="text-center text-[#a8a19b] py-8">لا يوجد موظفين مجدولين للنزول حالياً.</div>
+              <div className="text-center text-[#a8a19b] py-8">{t('cc.noDepartures')}</div>
             ) : (
               departures.map(req => (
                 <div key={req.id} className="bg-[#2a241f] p-4 rounded-lg border border-[#524a43] flex justify-between items-center">
@@ -157,17 +159,17 @@ export default function CrewChangeTab({ isHr, userRig, employees, onRefresh }: P
                     <div className="text-sm text-[#a8a19b] font-mono">{req.employee_number} • {req.rig}</div>
                     <div className="text-xs text-amber-400 mt-2 flex items-center gap-1">
                       <CalendarDays size={14} />
-                      {req.start_date ? `تاريخ الخروج: ${req.start_date}` : 'لم يتم تحديد تاريخ'}
+                      {req.start_date ? `${t('common.departureDate')}: ${req.start_date}` : t('cc.noDateSet')}
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     {isHr && (
                       <>
-                        <button onClick={() => openEditModal(req)} className="p-2 bg-[#3a332d] hover:bg-[#524a43] text-[#d4b896] rounded-lg transition-colors" title="تعديل التواريخ">
+                        <button onClick={() => openEditModal(req)} className="p-2 bg-[#3a332d] hover:bg-[#524a43] text-[#d4b896] rounded-lg transition-colors" title={t('cc.editDates')}>
                           <Edit2 size={16} />
                         </button>
                         <button onClick={() => handleSignOff(req.id)} disabled={actionLoading === req.id} className="bg-amber-600/20 hover:bg-amber-600/40 text-amber-500 border border-amber-600/50 px-4 py-2 rounded-lg text-sm font-bold transition-all disabled:opacity-50">
-                          {actionLoading === req.id ? <Loader2 className="animate-spin" size={16} /> : 'تأكيد الخروج'}
+                          {actionLoading === req.id ? <Loader2 className="animate-spin" size={16} /> : t('cc.confirmDeparture')}
                         </button>
                       </>
                     )}
@@ -183,13 +185,13 @@ export default function CrewChangeTab({ isHr, userRig, employees, onRefresh }: P
           <div className="bg-[#2a241f] px-6 py-4 border-b border-[#524a43] flex justify-between items-center">
             <h2 className="text-lg font-bold text-[#f4f0ea] flex items-center gap-2">
               <PlaneLanding className="text-emerald-500" />
-              قريب يرجع من الأجازة (للحفارة)
+              {t('cc.returningTitle')}
             </h2>
-            <span className="bg-emerald-900/30 text-emerald-400 text-xs font-bold px-3 py-1 rounded-full border border-emerald-900/50">{returns.length} موظف</span>
+            <span className="bg-emerald-900/30 text-emerald-400 text-xs font-bold px-3 py-1 rounded-full border border-emerald-900/50">{t('common.employeeCount', { n: returns.length })}</span>
           </div>
           <div className="p-4 space-y-3 max-h-[600px] overflow-y-auto">
             {returns.length === 0 ? (
-              <div className="text-center text-[#a8a19b] py-8">لا يوجد موظفين في أجازة حالياً.</div>
+              <div className="text-center text-[#a8a19b] py-8">{t('cc.noOnVacation')}</div>
             ) : (
               returns.map(req => (
                 <div key={req.id} className="bg-[#2a241f] p-4 rounded-lg border border-[#524a43] flex justify-between items-center">
@@ -197,13 +199,13 @@ export default function CrewChangeTab({ isHr, userRig, employees, onRefresh }: P
                     <div className="font-bold text-[#f4f0ea]">{req.employee_name}</div>
                     <div className="text-sm text-[#a8a19b] font-mono">{req.employee_number} • {req.rig}</div>
                     <div className="text-xs text-emerald-400 mt-2 flex flex-col gap-1">
-                      <span className="flex items-center gap-1"><CalendarDays size={14} /> خرج: {req.actual_start_date}</span>
-                      <span>قعد: {req.days_on_vacation} يوم</span>
+                      <span className="flex items-center gap-1"><CalendarDays size={14} /> {t('cc.left')}: {req.actual_start_date}</span>
+                      <span>{t('cc.spent', { n: req.days_on_vacation ?? 0 })}</span>
                     </div>
                   </div>
                   {isHr && (
                     <button onClick={() => handleSignOn(req.id)} disabled={actionLoading === req.id} className="bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-400 border border-emerald-600/50 px-4 py-2 rounded-lg text-sm font-bold transition-all disabled:opacity-50">
-                      {actionLoading === req.id ? <Loader2 className="animate-spin" size={16} /> : 'تأكيد الرجوع'}
+                      {actionLoading === req.id ? <Loader2 className="animate-spin" size={16} /> : t('cc.confirmReturn')}
                     </button>
                   )}
                 </div>
@@ -218,13 +220,13 @@ export default function CrewChangeTab({ isHr, userRig, employees, onRefresh }: P
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-[100] backdrop-blur-sm">
           <div className="bg-[#2a241f] rounded-xl border border-[#524a43] w-full max-w-md p-6 space-y-4 shadow-2xl">
             <div className="flex justify-between items-center mb-4 border-b border-[#524a43] pb-3">
-              <h3 className="text-lg font-bold text-[#f4f0ea]">إضافة أجازة يدوياً (HR)</h3>
+              <h3 className="text-lg font-bold text-[#f4f0ea]">{t('cc.addManually')}</h3>
               <button onClick={() => setIsAdding(false)} className="text-[#a8a19b] hover:text-[#f4f0ea]"><X size={20} /></button>
             </div>
             
             <div className="relative">
-              <label className="text-xs text-[#d4b896] mb-1 block font-bold">ابحث عن موظف</label>
-              <input type="text" placeholder="ابحث بالاسم أو الرقم..." value={search} onChange={e => setSearch(e.target.value)} className="w-full bg-[#3a332d] border border-[#524a43] rounded-lg py-2 px-3 text-[#f4f0ea] focus:border-[#d4b896] focus:outline-none" />
+              <label className="text-xs text-[#d4b896] mb-1 block font-bold">{t('cc.searchEmployee')}</label>
+              <input type="text" placeholder={t('common.searchByNameOrNumber')} value={search} onChange={e => setSearch(e.target.value)} className="w-full bg-[#3a332d] border border-[#524a43] rounded-lg py-2 px-3 text-[#f4f0ea] focus:border-[#d4b896] focus:outline-none" />
               {search.length >= 2 && !selectedEmp && (
                 <div className="absolute z-10 w-full mt-1 bg-[#1C1815] border border-[#524a43] rounded-lg max-h-40 overflow-y-auto shadow-xl">
                   {filteredEmployees.map(emp => (
@@ -236,24 +238,24 @@ export default function CrewChangeTab({ isHr, userRig, employees, onRefresh }: P
               )}
               {selectedEmp && (
                 <div className="mt-2 p-3 bg-[#3a332d] rounded-lg border border-[#524a43] text-sm text-[#f4f0ea]">
-                  تم اختيار: <span className="font-bold">{selectedEmp.name}</span>
+                  {t('cc.selected')} <span className="font-bold">{selectedEmp.name}</span>
                 </div>
               )}
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-xs text-[#d4b896] mb-1 block font-bold">تاريخ الخروج</label>
+                <label className="text-xs text-[#d4b896] mb-1 block font-bold">{t('common.departureDate')}</label>
                 <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} className="w-full bg-[#3a332d] border border-[#524a43] rounded-lg py-2 px-3 text-[#f4f0ea]" style={{ colorScheme: 'dark' }} />
               </div>
               <div>
-                <label className="text-xs text-[#d4b896] mb-1 block font-bold">تاريخ العودة</label>
+                <label className="text-xs text-[#d4b896] mb-1 block font-bold">{t('common.returnDate')}</label>
                 <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} className="w-full bg-[#3a332d] border border-[#524a43] rounded-lg py-2 px-3 text-[#f4f0ea]" style={{ colorScheme: 'dark' }} />
               </div>
             </div>
 
             <button onClick={handleAddVacation} disabled={actionLoading === 'new' || !selectedEmp || !startDate || !endDate} className="w-full bg-[#d4b896] hover:bg-[#c4a886] text-[#2a241f] font-bold py-3 rounded-lg transition-colors flex justify-center items-center gap-2 mt-4 disabled:opacity-50">
-              {actionLoading === 'new' ? <Loader2 className="animate-spin" size={18} /> : 'حفظ الأجازة'}
+              {actionLoading === 'new' ? <Loader2 className="animate-spin" size={18} /> : t('cc.saveVacation')}
             </button>
           </div>
         </div>,
@@ -265,7 +267,7 @@ export default function CrewChangeTab({ isHr, userRig, employees, onRefresh }: P
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-[100] backdrop-blur-sm">
           <div className="bg-[#2a241f] rounded-xl border border-[#524a43] w-full max-w-md p-6 space-y-4 shadow-2xl">
             <div className="flex justify-between items-center mb-4 border-b border-[#524a43] pb-3">
-              <h3 className="text-lg font-bold text-[#f4f0ea]">تعديل تواريخ الأجازة</h3>
+              <h3 className="text-lg font-bold text-[#f4f0ea]">{t('cc.editVacationDates')}</h3>
               <button onClick={() => setEditingReq(null)} className="text-[#a8a19b] hover:text-[#f4f0ea]"><X size={20} /></button>
             </div>
             
@@ -273,17 +275,17 @@ export default function CrewChangeTab({ isHr, userRig, employees, onRefresh }: P
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-xs text-[#d4b896] mb-1 block font-bold">تاريخ الخروج</label>
+                <label className="text-xs text-[#d4b896] mb-1 block font-bold">{t('common.departureDate')}</label>
                 <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} className="w-full bg-[#3a332d] border border-[#524a43] rounded-lg py-2 px-3 text-[#f4f0ea]" style={{ colorScheme: 'dark' }} />
               </div>
               <div>
-                <label className="text-xs text-[#d4b896] mb-1 block font-bold">تاريخ العودة</label>
+                <label className="text-xs text-[#d4b896] mb-1 block font-bold">{t('common.returnDate')}</label>
                 <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} className="w-full bg-[#3a332d] border border-[#524a43] rounded-lg py-2 px-3 text-[#f4f0ea]" style={{ colorScheme: 'dark' }} />
               </div>
             </div>
 
             <button onClick={handleEditVacation} disabled={actionLoading === 'edit'} className="w-full bg-[#d4b896] hover:bg-[#c4a886] text-[#2a241f] font-bold py-3 rounded-lg transition-colors flex justify-center items-center gap-2 mt-4">
-              {actionLoading === 'edit' ? <Loader2 className="animate-spin" size={18} /> : 'حفظ التعديلات'}
+              {actionLoading === 'edit' ? <Loader2 className="animate-spin" size={18} /> : t('common.saveChanges')}
             </button>
           </div>
         </div>,

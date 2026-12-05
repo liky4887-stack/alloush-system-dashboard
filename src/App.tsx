@@ -16,8 +16,23 @@ import { LogOut } from 'lucide-react';
 import { Tab, CpoRequest, Employee } from '@/types';
 import CrewChangeTab from '@/components/crew/CrewChangeTab';
 import TimesheetTab from '@/components/crew/TimesheetTab';
+import LanguageToggle from '@/components/LanguageToggle';
+import { useLang, StringKey } from '@/i18n';
+
+const TAB_TITLE_KEYS: Record<Tab, StringKey> = {
+  'overview': 'tab.overview',
+  'crew-change': 'tab.crewChange',
+  'employees': 'tab.employees',
+  'vacations': 'tab.vacations',
+  'timesheet': 'tab.timesheet',
+  'ended-vacations': 'tab.endedVacations',
+  'emp-requests': 'tab.requests',
+  'expiring-docs': 'tab.expiringDocs',
+  'ended-docs': 'tab.endedDocs',
+};
 
 export default function App() {
+  const { t } = useLang();
   const [activeTab, setActiveTab] = useState<Tab>('overview');
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<{ role: string; rig: string | null } | null>(null);
@@ -102,8 +117,8 @@ export default function App() {
   if (!isSupabaseConfigured) {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 text-center">
-        <h1 className="text-2xl font-bold text-destructive mb-4">خطأ في الإعدادات</h1>
-        <p className="text-foreground">مفاتيح Supabase غير موجودة. يرجى إضافتها في إعدادات الاستضافة.</p>
+        <h1 className="text-2xl font-bold text-destructive mb-4">{t('app.configErrorTitle')}</h1>
+        <p className="text-foreground">{t('app.configErrorBody')}</p>
       </div>
     );
   }
@@ -123,12 +138,13 @@ export default function App() {
           <div className="flex items-center gap-3" dir="ltr">
             <div className="flex flex-col">
               <strong className="text-[#f4f0ea] text-sm font-semibold leading-tight">H&E Associate</strong>
-              <span className="text-[#a8a19b] text-xs leading-tight">{isHr ? 'HR Management' : `${profile.rig} Supervisor`}</span>
+              <span className="text-[#a8a19b] text-xs leading-tight">{isHr ? t('app.hrManagement') : t('app.rigSupervisor', { rig: profile.rig ?? '' })}</span>
             </div>
           </div>
           <div className="flex items-center gap-4">
+            <LanguageToggle />
             <span className="text-xs text-[#a8a19b] hidden sm:inline-block" dir="ltr">{session.user.email}</span>
-            <button onClick={handleSignOut} className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm text-[#f4f0ea] hover:bg-white/10 transition-colors border border-[#524a43]"><LogOut size={14} /> خروج</button>
+            <button onClick={handleSignOut} className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm text-[#f4f0ea] hover:bg-white/10 transition-colors border border-[#524a43]"><LogOut size={14} /> {t('app.signOut')}</button>
           </div>
         </header>
 
@@ -136,9 +152,9 @@ export default function App() {
           <main className="gw-main gw-glass">
             <div className="gw-view-heading">
               <div>
-                <p className="gw-greeting text-[#a8a19b]">Welcome back, {isHr ? 'HR Admin' : `${profile.rig} Supervisor`}.</p>
+                <p className="gw-greeting text-[#a8a19b]">{t('app.welcomeBack', { name: isHr ? t('app.hrAdmin') : t('app.rigSupervisor', { rig: profile.rig ?? '' }) })}</p>
                 <h1 className="text-[#f4f0ea]">
-                  {activeTab === 'overview' ? 'Overview' : activeTab === 'crew-change' ? 'Crew Change' : activeTab === 'employees' ? 'Employees' : activeTab === 'vacations' ? 'Vacations' : activeTab === 'timesheet' ? 'Timesheet' : activeTab === 'ended-vacations' ? 'Ended Vacations' : activeTab === 'expiring-docs' ? 'Expiring Documents' : activeTab === 'ended-docs' ? 'Ended Documents' : 'Requests'}
+                  {t(TAB_TITLE_KEYS[activeTab])}
                 </h1>
               </div>
             </div>
@@ -154,7 +170,7 @@ export default function App() {
               {activeTab === 'expiring-docs' && isHr && (<ExpiringDocsTab employees={employees} onRefresh={() => fetchData(profile.role, profile.rig)} />)}
               {activeTab === 'ended-docs' && isHr && (<EndedDocsTab employees={employees} onRefresh={() => fetchData(profile.role, profile.rig)} />)}
             </div>
-            <footer className="gw-footer text-[#a8a19b]"><span><i className="bg-[#d4b896]" />All data is live from Supabase</span></footer>
+            <footer className="gw-footer text-[#a8a19b]"><span><i className="bg-[#d4b896]" />{t('app.liveFooter')}</span></footer>
           </main>
         </div>
       </div>
