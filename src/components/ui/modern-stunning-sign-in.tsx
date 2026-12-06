@@ -58,6 +58,7 @@ const SignIn1 = () => {
     <div className="signin-root min-h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#2a241f] px-4 py-10">
 
       {(VARIANT === 'o' || VARIANT === 'c') && <LuminaBackdrop prominent tone="dark" ownPhoto={VARIANT === 'c'} />}
+      {VARIANT === 'c' && <img src="/brand-logo-light.png" className="c-brandmark" alt="" aria-hidden="true" />}
       <div className="absolute top-5 z-20 ltr:right-5 rtl:left-5">
         <LanguageToggle />
       </div>

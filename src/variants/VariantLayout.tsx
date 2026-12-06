@@ -237,8 +237,9 @@ export default function VariantLayout({
   const glass = variant === 'c';
   return (
     <div className="v-root v-shell" data-v={variant}>
-            {glass && <LuminaBackdrop tone="dark" ownPhoto plain />}
+            {glass && <LuminaBackdrop tone="dark" ownPhoto />}
       {glass && <img src="/brand-logo-light.png" className="c-watermark" alt="" aria-hidden="true" />}
+      {glass && <img src="/brand-logo-light.png" className="c-brandmark" alt="" aria-hidden="true" />}
       {!glass && <Sidebar groups={groups} active={active} onChange={onChange} roleLabel={roleLabel} email={email} onSignOut={onSignOut} />}
       <div className="v-col">
         <header className="v-header">

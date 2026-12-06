@@ -682,3 +682,18 @@ html[data-variant="c"] .signin-sub { color: var(--c-t2); }
   html[data-variant="c"] .v-pane .relative > svg.lucide-calendar-days { display: none; }
   html[data-variant="c"] .v-pane input[type="date"] { padding-inline-start: 12px; }
 }
+
+/* f3. blended corner brandmark: on portrait screens the photo's composited top-right logo
+   crops out of frame, so show the same mark as a soft fixed element (hybrid C only) */
+html[data-variant="c"] .c-brandmark { display: none; }
+@media (max-aspect-ratio: 1/1) {
+  html[data-variant="c"] .c-brandmark {
+    display: block; position: fixed; top: 58px; right: -16px; z-index: 0;
+    width: clamp(110px, 30vw, 132px); height: auto; opacity: .45;
+    clip-path: inset(0 0 26% 0);
+    pointer-events: none; user-select: none;
+  }
+  html[data-variant="c"] .signin-root .c-brandmark {
+    top: 10px; right: -14px; width: clamp(120px, 34vw, 190px); opacity: .55; clip-path: none;
+  }
+}
