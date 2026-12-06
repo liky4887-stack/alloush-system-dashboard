@@ -155,7 +155,7 @@ export default function EmployeeRequestsTab({ isHr, userRig, onRefreshEmployees 
   return (
 
     <div className="space-y-6">
-      <div className="flex justify-between items-center mb-4">
+      <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
         <div className="flex gap-2 border-b border-[#524a43] pb-2 overflow-x-auto">
           <button onClick={() => setActiveTab('employees')} className={`px-4 py-2 rounded-lg font-medium text-sm transition-colors flex items-center gap-2 ${activeTab === 'employees' ? 'bg-[#d4b896] text-[#2a241f] shadow-md' : 'text-[#a8a19b] hover:bg-[#3a332d] hover:text-[#f4f0ea]'}`}>
             <UserPlus size={16} /> {t('er.employeeRequests')}
@@ -165,7 +165,7 @@ export default function EmployeeRequestsTab({ isHr, userRig, onRefreshEmployees 
           </button>
         </div>
         {isHr && (
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-2 md:gap-4">
               <button onClick={() => setIsAdding(true)} className="bg-[#d4b896] hover:bg-[#c4a886] text-[#2a241f] px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 transition-colors">
                 <UserPlus size={16} /> {t('er.addDirectly')}
               </button>
