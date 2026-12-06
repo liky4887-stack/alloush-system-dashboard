@@ -618,3 +618,67 @@ html[data-variant="c"] .c-chart-empty { color: #98a6bb; padding: 40px 0; text-al
   html[data-variant="c"] .c-page-in, html[data-variant="c"] .v-skel, html[data-variant="c"] .c-hbar-track i, html[data-variant="c"] .c-vbar-stack, .c-pal, .c-pal-back { animation: none !important; }
   .c-toast { animation-duration: 3.2s; animation-name: c-fade; }
 }
+
+/* sign-in subtitle theming (all looks) */
+html:is([data-variant],[data-brand]) .signin-sub { color: var(--v-muted); }
+html[data-variant="c"] .signin-sub { color: var(--c-t2); }
+
+/* ===== Hybrid C: mobile polish (<=640px) — density, sizing, spacing only.
+   Desktop rendering is unchanged; every rule sits inside this media query. ===== */
+@media (max-width: 640px) {
+  /* header: logo + actions only (the crumb text repeats the h1 below) */
+  html[data-variant="c"] .v-header { height: 52px; padding: 0 12px; gap: 10px; }
+  html[data-variant="c"] .v-header > div:first-child span { display: none; }
+  html[data-variant="c"] .v-header .v-hdr-logo { margin-inline-end: 0; }
+  html[data-variant="c"] .v-header .v-btn-ink { height: 32px; padding: 0 11px; font-size: 12px; gap: 5px; }
+  html[data-variant="c"] .v-header .v-btn-ink svg { width: 13px; height: 13px; }
+
+  /* page rhythm */
+  html[data-variant="c"] .v-content { padding: 8px 10px 26px; }
+  html[data-variant="c"] .v-heading { margin-bottom: 10px; }
+  html[data-variant="c"] .v-heading h1 { font-size: 23px; }
+  html[data-variant="c"] .v-greeting { font-size: 12px; margin-bottom: 2px; }
+  html[data-variant="c"] .v-bubble { margin-bottom: 10px; }
+  html[data-variant="c"] .v-bubble [class*="snap-x"] { padding-top: 2px; padding-bottom: 2px; }
+  html[data-variant="c"] .v-bubble [class*="snap-x"] button { padding: 7px 12px; font-size: 12.5px; gap: 6px; }
+  html[data-variant="c"] .v-bubble [class*="snap-x"] button svg { width: 15px; height: 15px; }
+  html[data-variant="c"] .v-body { padding: 12px; }
+  html[data-variant="c"] .v-pane .space-y-8 > * + * { margin-top: 16px; }
+  html[data-variant="c"] .v-pane .gap-4 { gap: 12px; }
+
+  /* cards: tighter padding, calmer type */
+  html[data-variant="c"] .v-pane [class~="p-6"] { padding: 14px; }
+  html[data-variant="c"] .v-pane [class~="p-4"] { padding: 12px; }
+  html[data-variant="c"] .v-pane [class*="grid-cols"] > [class~="bg-[#3a332d]"] { gap: 6px; }
+  html[data-variant="c"] .v-pane [class*="grid-cols"] > [class~="bg-[#3a332d]"] > div:first-child { margin-bottom: 8px; }
+  html[data-variant="c"] .v-pane [class*="grid-cols"] > [class~="bg-[#3a332d]"] .text-3xl { font-size: 24px; }
+  html[data-variant="c"] .v-pane .text-lg { font-size: 15px; }
+
+  /* stat tiles: two-up like a compact dashboard instead of one tall stack */
+  html[data-variant="c"] .v-pane [class*="lg:grid-cols-4"] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+
+  /* controls: full-width tap targets stay, but not oversized */
+  html[data-variant="c"] .v-pane button { font-size: 12.5px; }
+  html[data-variant="c"] .v-pane button[class*="px-5"] { padding-left: 14px; padding-right: 14px; }
+  html[data-variant="c"] .v-pane input, html[data-variant="c"] .v-pane select { font-size: 13px; }
+
+  /* tables: denser cells */
+  html[data-variant="c"] .v-pane table { font-size: 12.5px; }
+  html[data-variant="c"] .v-pane table td, html[data-variant="c"] .v-pane table th { padding: 8px 10px; }
+
+  /* charts get a little less height */
+  html[data-variant="c"] .c-vbars { height: 150px; }
+  html[data-variant="c"] .c-chart { padding: 14px; }
+
+  html[data-variant="c"] .v-footer { font-size: 11px; margin-top: 18px; }
+
+  /* sign-in: comfortable card on small screens */
+  html[data-variant="c"] .signin-card { padding: 28px 20px; }
+  html[data-variant="c"] .signin-title { font-size: 20px; }
+}
+
+@media (max-width: 640px) {
+  /* date filters: the decorative icon and the native picker indicator overlap on small screens */
+  html[data-variant="c"] .v-pane .relative > svg.lucide-calendar-days { display: none; }
+  html[data-variant="c"] .v-pane input[type="date"] { padding-inline-start: 12px; }
+}
