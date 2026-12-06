@@ -23,7 +23,7 @@ function shards(ctx: CanvasRenderingContext2D, w: number, h: number, seed: numbe
       const a = (k / pts) * Math.PI * 2 + r() * 0.9;
       const rad = size * (0.55 + r() * 0.6);
       const x = cx + Math.cos(a) * rad * 1.5, y = cy + Math.sin(a) * rad;
-      k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      if (k) { ctx.lineTo(x, y); } else { ctx.moveTo(x, y); }
     }
     ctx.closePath();
     ctx.globalAlpha = alpha * (0.5 + r() * 0.8);

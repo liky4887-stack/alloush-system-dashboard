@@ -1,56 +1,11 @@
 "use client";
 
-import {
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-} from "react";
-import { gsap } from "gsap";
-import { useGSAP } from "@gsap/react";
-import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  ArrowRight,
-  Bell,
-  Check,
-  Download,
-  Home,
-  Layers,
-  Moon,
-  Search,
-  Settings2,
-  Sun,
-  Target,
-  Wallet,
-  X,
-  ChartNoAxesCombined,
-  CreditCard,
-  Coffee,
-  ShoppingBag,
-  Building2,
-  Plane,
-} from "lucide-react";
-
-gsap.registerPlugin(useGSAP);
-
 export type GlassSettings = {
   blur: number;
   opacity: number;
   saturation: number;
   tint: string;
   edge: number;
-};
-
-// ... (keep all the types and internal logic the same, but export the styles at the bottom)
-const defaults: GlassSettings = {
-  blur: 22,
-  opacity: 0.3,
-  saturation: 1.2,
-  tint: "#ffffff",
-  edge: 0.6,
 };
 
 export default function GlassWorkspace() {

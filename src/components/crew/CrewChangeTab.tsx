@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { supabase } from '@/lib/supabase';
 import { CrewChangeRow, Employee } from '@/types';
 import { useLang } from '@/i18n';
-import { Loader2, PlaneLanding, PlaneTakeoff, CalendarDays, Edit2, Plus, X, Search } from 'lucide-react';
+import { Loader2, PlaneLanding, PlaneTakeoff, CalendarDays, Edit2, Plus, X } from 'lucide-react';
 
 interface Props {
   isHr: boolean;
@@ -28,7 +28,7 @@ export default function CrewChangeTab({ isHr, userRig, employees, onRefresh }: P
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
 
-  const fetchCrewChange = async () => {
+  const fetchCrewChange = useCallback(async () => {
     setLoading(true);
     let query = supabase.from('v_crew_change').select('*').order('start_date', { ascending: true });
     if (!isHr && userRig) query = query.eq('rig', userRig);
@@ -38,7 +38,7 @@ export default function CrewChangeTab({ isHr, userRig, employees, onRefresh }: P
       setRows(data as CrewChangeRow[]);
     }
     setLoading(false);
-  };
+  }, [isHr, userRig]);
 
   useEffect(() => {
     fetchCrewChange();
@@ -48,14 +48,14 @@ export default function CrewChangeTab({ isHr, userRig, employees, onRefresh }: P
       })
       .subscribe();
     return () => { supabase.removeChannel(channel); };
-  }, [isHr, userRig]);
+  }, [fetchCrewChange]);
 
   const handleSignOff = async (id: string) => {
     if (!window.confirm(t('cc.confirmSignOff'))) return;
     setActionLoading(id);
     const { error } = await supabase.rpc('hr_sign_off_vacation', { p_request_id: id });
     setActionLoading(null);
-    if (error) alert(error.message);
+    if (error) alert(t('common.errorWith', { msg: error.message }));
     else { fetchCrewChange(); onRefresh(); }
   };
 
@@ -64,7 +64,7 @@ export default function CrewChangeTab({ isHr, userRig, employees, onRefresh }: P
     setActionLoading(id);
     const { error } = await supabase.rpc('hr_sign_on_vacation', { p_request_id: id });
     setActionLoading(null);
-    if (error) alert(error.message);
+    if (error) alert(t('common.errorWith', { msg: error.message }));
     else { fetchCrewChange(); onRefresh(); }
   };
 
@@ -84,7 +84,7 @@ export default function CrewChangeTab({ isHr, userRig, employees, onRefresh }: P
     });
 
     setActionLoading(null);
-    if (error) alert(error.message);
+    if (error) alert(t('common.errorWith', { msg: error.message }));
     else {
       setIsAdding(false);
       setSelectedEmp(null);
@@ -105,7 +105,7 @@ export default function CrewChangeTab({ isHr, userRig, employees, onRefresh }: P
       p_end_date: endDate
     });
     setActionLoading(null);
-    if (error) alert(error.message);
+    if (error) alert(t('common.errorWith', { msg: error.message }));
     else {
       setEditingReq(null);
       fetchCrewChange();

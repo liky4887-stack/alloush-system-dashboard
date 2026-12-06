@@ -139,7 +139,7 @@ export default function LuminaBackdrop({ tone, prominent = false, ownPhoto = fal
     const onVis = () => { if (document.hidden) window.clearTimeout(timer); else if (!busy) schedule(); };
     document.addEventListener('visibilitychange', onVis); window.addEventListener('resize', resize);
     return () => { alive = false; cancelAnimationFrame(raf); window.clearTimeout(timer); document.removeEventListener('visibilitychange', onVis); window.removeEventListener('resize', resize); };
-  }, [ownPhoto]);
+  }, [ownPhoto, count, plain]);
 
   const [title, desc] = SLIDES[shown][lang];
   const words = (s: string, base: number) => s.split(' ').map((wd, i) => (

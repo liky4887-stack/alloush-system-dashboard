@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- shared helpers next to components */
 import { useEffect, useRef, useState, type ReactNode, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
 import { ArrowUp, Info } from 'lucide-react';

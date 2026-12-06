@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { BACK, IN_OUT, Count, InfoDot, num } from './shared';
+import { IN_OUT, Count, InfoDot, num } from './shared';
 
 /* Corbel Donut, ported unchanged in structure and motion. Data swapped for the real
    workforce split. The "vs last month" line is dropped: no historical snapshot exists. */

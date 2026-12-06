@@ -4,16 +4,15 @@ import { MiniBars, MiniRing } from '@/variants/diagrams/MiniCharts';
 import { VARIANT } from '@/variants/variant';
 import { useState, useMemo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { CpoRequest, Employee, Tab } from '@/types';
-import { Users, AlertTriangle, Clock, Search, Edit2, X, Loader2, PlaneTakeoff, HeartPulse } from 'lucide-react';
+import { Employee, Tab } from '@/types';
+import { Users, AlertTriangle, Clock, Search, X, Loader2, PlaneTakeoff, HeartPulse } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import { NATIONALITIES } from '@/data/mock';
+import { NATIONALITIES } from '@/lib/constants';
+import { ALL_RIGS, normalizeRig } from '@/lib/rigs';
+import { weeklyExpiryBuckets } from '@/lib/stats';
 import { useLang } from '@/i18n';
 
-const ALL_RIG_IDS = ['B2', 'B3', 'B5', 'B6', 'B7', 'B8', 'B9', 'B10', 'B11', 'LAHEEB', 'UNASSIGNED'];
-
 interface Props {
-  requests: CpoRequest[];
   employees: Employee[];
   onRigClick: (rig: string) => void;
   onNavigate: (tab: Tab) => void;
@@ -21,7 +20,7 @@ interface Props {
   onRefresh: () => void;
 }
 
-export default function OverviewTab({ requests, employees, onRigClick, onNavigate, isHr, onRefresh }: Props) {
+export default function OverviewTab({ employees, onRigClick, onNavigate, isHr, onRefresh }: Props) {
   const { t } = useLang();
   const [search, setSearch] = useState('');
   const [statsLoaded, setStatsLoaded] = useState(false);
@@ -43,9 +42,10 @@ export default function OverviewTab({ requests, employees, onRigClick, onNavigat
     fetchStats();
 
     const channel = supabase.channel('realtime-dashboard')
-      .on('postgres_changes', { event: '*', schema: 'public' }, () => {
-        fetchStats();
-      }).subscribe();
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'employees' }, fetchStats)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'vacation_requests' }, fetchStats)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'health_cert_requests' }, fetchStats)
+      .subscribe();
     return () => { supabase.removeChannel(channel); };
   }, []);
   
@@ -57,18 +57,13 @@ export default function OverviewTab({ requests, employees, onRigClick, onNavigat
   });
 
   const totalEmployees = employees.length;
-  const totalSuspended = employees.filter(e => e.is_suspended).length;
-  const totalPending = requests.filter(r => r.status === 'pending').length;
 
   const rigStats = useMemo(() => {
     const stats: Record<string, { total: number, suspended: number }> = {};
-    ALL_RIG_IDS.forEach(rigId => { stats[rigId] = { total: 0, suspended: 0 }; });
+    ALL_RIGS.forEach(rigId => { stats[rigId] = { total: 0, suspended: 0 }; });
 
     employees.forEach(emp => {
-      let rig = emp.rig || 'UNASSIGNED';
-      if (rig === 'ساحة اللهيب' || rig === 'الهيب' || rig === 'laheeb' || rig === 'LAHEEB' || rig === 'لهيب') { rig = 'LAHEEB'; }
-      if (rig.trim() === '') { rig = 'UNASSIGNED'; }
-      
+      const rig = normalizeRig(emp.rig);
       if (stats[rig]) {
         stats[rig].total++;
         if (emp.is_suspended) stats[rig].suspended++;
@@ -78,22 +73,10 @@ export default function OverviewTab({ requests, employees, onRigClick, onNavigat
   }, [employees]);
 
   /* Corbel mini diagrams: weekly expiry buckets (next 4 weeks) from the loaded records */
-  const weekly = useMemo(() => {
-    const bucket = (field: 'auth_expiry_date' | 'health_cert_expiry_date') => {
-      const out = [0, 0, 0, 0];
-      const now = Date.now();
-      employees.forEach((e) => {
-        const iso = e[field];
-        if (!iso) return;
-        const d = new Date(iso).getTime();
-        if (isNaN(d)) return;
-        const days = Math.floor((d - now) / 86400000);
-        if (days >= 0 && days < 28) out[Math.floor(days / 7)]++;
-      });
-      return out;
-    };
-    return { auth: bucket('auth_expiry_date'), health: bucket('health_cert_expiry_date') };
-  }, [employees]);
+  const weekly = useMemo(() => ({
+    auth: weeklyExpiryBuckets(employees, 'auth_expiry_date'),
+    health: weeklyExpiryBuckets(employees, 'health_cert_expiry_date'),
+  }), [employees]);
   const vacationShare = Math.min(1, (Number(dashboardStats.on_vacation_now) || 0) / Math.max(1, totalEmployees));
 
   const filteredEmployees = useMemo(() => {
@@ -232,7 +215,7 @@ export default function OverviewTab({ requests, employees, onRigClick, onNavigat
       <div>
         <h3 className="text-lg font-bold text-[#f4f0ea] mb-4">{t('ov.rigStats')}</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {ALL_RIG_IDS.map(rigId => {
+          {ALL_RIGS.map(rigId => {
             const isUnassigned = rigId === 'UNASSIGNED';
             const rigDisplay = rigId === 'LAHEEB' ? t('common.laheeb') : rigId === 'UNASSIGNED' ? t('common.unassigned') : rigId;
             return (
@@ -280,7 +263,7 @@ export default function OverviewTab({ requests, employees, onRigClick, onNavigat
               <div>
                 <label className="text-xs text-[#d4b896] mb-1 block font-bold">{t('common.rigOrGroup')}</label>
                 <select value={editForm.rig} onChange={e => setEditForm({...editForm, rig: e.target.value})} className="w-full bg-[#3a332d] border border-[#524a43] rounded-lg py-2 px-3 text-[#f4f0ea] focus:border-[#d4b896] focus:outline-none">
-                  {ALL_RIG_IDS.map(r => <option key={r} value={r}>{r === 'LAHEEB' ? t('common.laheeb') : r === 'UNASSIGNED' ? t('common.unassigned') : r}</option>)}
+                  {ALL_RIGS.map(r => <option key={r} value={r}>{r === 'LAHEEB' ? t('common.laheeb') : r === 'UNASSIGNED' ? t('common.unassigned') : r}</option>)}
                 </select>
               </div>
 

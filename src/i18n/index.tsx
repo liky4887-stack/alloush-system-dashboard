@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- exports hooks and helpers next to the provider by design */
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 
 export type Lang = 'ar' | 'en';
@@ -75,6 +76,8 @@ const STRINGS = {
   'common.saveEmployee': { ar: 'حفظ الموظف', en: 'Save employee' },
   'common.sendToHR': { ar: 'إرسال الطلب إلى الموارد البشرية', en: 'Send request to HR' },
   'common.reject': { ar: 'رفض', en: 'Reject' },
+  'common.errorWith': { ar: 'خطأ: {msg}', en: 'Error: {msg}' },
+  'common.typeCountToConfirm': { ar: 'هذا الإجراء نهائي. اكتب {n} للتأكيد.', en: 'This cannot be undone. Type {n} to confirm.' },
   'common.edit': { ar: 'تعديل', en: 'Edit' },
   'common.departureDate': { ar: 'تاريخ الخروج', en: 'Departure date' },
   'common.returnDate': { ar: 'تاريخ العودة', en: 'Return date' },
@@ -127,6 +130,7 @@ const STRINGS = {
   'emp.numberUsed': { ar: 'هذا الرقم الوظيفي مستخدم بالفعل.', en: 'This employee number is already in use.' },
   'emp.numberUsedBefore': { ar: 'هذا الرقم مستخدم مسبقاً.', en: 'This number has been used before.' },
   'emp.requestSent': { ar: 'تم إرسال الطلب.', en: 'Request sent.' },
+  'emp.searchFirst': { ar: 'يرجى البحث عن الموظف واختياره أولاً.', en: 'Please search and select an employee first.' },
   'emp.confirmRemove': { ar: 'هل أنت متأكد من طلب إزالة "{name}"؟', en: 'Are you sure you want to request the removal of "{name}"?' },
   'emp.healthSent': { ar: 'تم إرسال طلب تحديث الشهادة الصحية إلى الموارد البشرية.', en: 'Health certificate update request sent to HR.' },
   'emp.vacationSent': { ar: 'تم إرسال طلب الإجازة.', en: 'Vacation request sent.' },

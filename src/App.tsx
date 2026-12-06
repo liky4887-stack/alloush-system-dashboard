@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { Session } from '@supabase/supabase-js';
 import TabBar from '@/components/TabBar';
@@ -13,7 +13,7 @@ import SignIn1 from '@/components/ui/modern-stunning-sign-in';
 import { GlassReveal21st } from '@/components/ui/liquid-glass-logo-reveal';
 import { glassStyles } from '@/components/ui/adjustable-glass-dashboard';
 import { LogOut } from 'lucide-react';
-import { Tab, CpoRequest, Employee } from '@/types';
+import { Tab, Employee } from '@/types';
 import CrewChangeTab from '@/components/crew/CrewChangeTab';
 import TimesheetTab from '@/components/crew/TimesheetTab';
 import LanguageToggle from '@/components/LanguageToggle';
@@ -21,6 +21,7 @@ import VariantLayout from '@/variants/VariantLayout';
 import LuminaBackdrop from '@/variants/LuminaBackdrop';
 import { VARIANT } from '@/variants/variant';
 import { toast } from '@/variants/toast';
+import { normalizeRig } from '@/lib/rigs';
 import { useLang, StringKey } from '@/i18n';
 
 const TAB_TITLE_KEYS: Record<Tab, StringKey> = {
@@ -40,59 +41,14 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<Tab>('overview');
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<{ role: string; rig: string | null } | null>(null);
-  const [requests, setRequests] = useState<CpoRequest[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [loading, setLoading] = useState(true);
   const [targetRig, setTargetRig] = useState<string | null>(null);
-  const fetchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const fetchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => {
-    if (!isSupabaseConfigured) return;
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      if (session) fetchProfile(session.user.id);
-    });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
-      if (session) fetchProfile(session.user.id);
-      else { setProfile(null); setLoading(false); }
-    });
-    return () => subscription.unsubscribe();
-  }, []);
-
-  useEffect(() => {
-    if (!isSupabaseConfigured || !profile) return;
-    const channel = supabase.channel('realtime-global')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'employees' }, () => {
-        if (fetchTimeoutRef.current) clearTimeout(fetchTimeoutRef.current);
-        fetchTimeoutRef.current = setTimeout(() => { fetchData(profile.role, profile.rig); }, 1000);
-      })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'vacation_requests' }, () => {
-        if (fetchTimeoutRef.current) clearTimeout(fetchTimeoutRef.current);
-        fetchTimeoutRef.current = setTimeout(() => { fetchData(profile.role, profile.rig); }, 1000);
-      }).subscribe();
-    return () => { supabase.removeChannel(channel); if (fetchTimeoutRef.current) clearTimeout(fetchTimeoutRef.current); };
-  }, [profile]);
-
-  const fetchProfile = async (userId: string) => {
-    setLoading(true);
-    const { data } = await supabase.from('user_profiles').select('*').eq('id', userId).single();
-    if (data) {
-      setProfile(data);
-      if (data.role === 'SUPERVISOR') setActiveTab('vacations');
-      fetchData(data.role, data.rig);
-    } else {
-      await supabase.auth.signOut(); setProfile(null); setLoading(false);
-    }
-  };
-
-  const fetchData = async (role: string, rig: string | null) => {
-    setLoading(true);
-    let reqQuery = supabase.from('cpo_requests').select('*').order('created_at', { ascending: false });
-    if (role === 'SUPERVISOR' && rig) reqQuery = reqQuery.eq('rig', rig);
-    const { data: reqData } = await reqQuery;
-    if (reqData) setRequests(reqData as CpoRequest[]);
-
+  const fetchData = useCallback(async (role: string, rig: string | null) => {
+    // NOTE: do not setLoading(true) here. Refetches (realtime, after-save)
+    // must not unmount the UI; only the initial load shows the loader.
     let allEmployees: Employee[] = [];
     let from = 0;
     const limit = 1000;
@@ -110,7 +66,49 @@ export default function App() {
     }
     setEmployees(allEmployees);
     setLoading(false);
-  };
+  }, []);
+
+  const fetchProfile = useCallback(async (userId: string) => {
+    setLoading(true);
+    const { data } = await supabase.from('user_profiles').select('*').eq('id', userId).single();
+    if (data) {
+      setProfile(data);
+      if (data.role === 'SUPERVISOR') setActiveTab('vacations');
+      fetchData(data.role, data.rig);
+    } else {
+      await supabase.auth.signOut(); setProfile(null); setLoading(false);
+    }
+  }, [fetchData]);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      if (session) fetchProfile(session.user.id);
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+      if (session) fetchProfile(session.user.id);
+      else { setProfile(null); setLoading(false); }
+    });
+    return () => subscription.unsubscribe();
+  }, [fetchProfile]);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !profile) return;
+    const channel = supabase.channel('realtime-global')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'employees' }, () => {
+        if (fetchTimeoutRef.current) clearTimeout(fetchTimeoutRef.current);
+        fetchTimeoutRef.current = setTimeout(() => { fetchData(profile.role, profile.rig); }, 1000);
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'vacation_requests' }, () => {
+        if (fetchTimeoutRef.current) clearTimeout(fetchTimeoutRef.current);
+        fetchTimeoutRef.current = setTimeout(() => { fetchData(profile.role, profile.rig); }, 1000);
+      }).subscribe();
+    return () => { supabase.removeChannel(channel); if (fetchTimeoutRef.current) clearTimeout(fetchTimeoutRef.current); };
+  }, [profile, fetchData]);
+
+
 
   const handleSignOut = async () => { await supabase.auth.signOut(); };
   const handleTabChange = (tab: Tab) => {
@@ -134,17 +132,16 @@ export default function App() {
   // Called by tabs right after a successful save/approve; shows a quiet confirmation in the hybrid look.
   const refreshAfterAction = () => { fetchData(profile.role, profile.rig); if (VARIANT === 'c') toast(t('ui.saved')); };
   const pickEmployee = (e: Employee) => {
-    const r = (e.rig || '').trim();
-    setTargetRig(!r ? 'UNASSIGNED' : ['ساحة اللهيب','الهيب','laheeb','LAHEEB','لهيب'].includes(r) ? 'LAHEEB' : r);
+    setTargetRig(normalizeRig(e.rig));
     setActiveTab('employees');
   };
 
   const viewsEl = (
     <>
-              {activeTab === 'overview' && isHr && (<OverviewTab requests={requests} employees={employees} onRigClick={(rig) => { setTargetRig(rig); setActiveTab('employees'); }} onNavigate={handleTabChange} isHr={isHr} onRefresh={refreshAfterAction} />)}
+              {activeTab === 'overview' && isHr && (<OverviewTab employees={employees} onRigClick={(rig) => { setTargetRig(rig); setActiveTab('employees'); }} onNavigate={handleTabChange} isHr={isHr} onRefresh={refreshAfterAction} />)}
               {activeTab === 'crew-change' && (<CrewChangeTab isHr={isHr} userRig={profile.rig} employees={employees} onRefresh={refreshAfterAction} />)}
               {activeTab === 'employees' && (<EmployeesTab employees={employees} onRefresh={refreshAfterAction} isHr={isHr} userRig={profile.rig} initialRig={targetRig} />)}
-              {activeTab === 'vacations' && (<VacationsTab isHr={isHr} userRig={profile.rig} employees={employees} />)}
+              {activeTab === 'vacations' && (<VacationsTab isHr={isHr} userRig={profile.rig} />)}
               {activeTab === 'timesheet' && (<TimesheetTab isHr={isHr} userRig={profile.rig} />)}
               {activeTab === 'ended-vacations' && isHr && (<EndedVacationsTab />)}
               {activeTab === 'emp-requests' && (<EmployeeRequestsTab isHr={isHr} userRig={profile.rig} onRefreshEmployees={refreshAfterAction} />)}

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any, react-refresh/only-export-components -- vendored 21st.dev component */
 "use client"
 
 import * as React from "react"
@@ -455,7 +456,7 @@ export function LiquidNavbar({
       o.connect(g).connect(ctx.destination)
       o.start(t)
       o.stop(t + 0.18)
-    } catch {}
+    } catch { /* audio is best-effort */ }
   }
 
   const select = (i: number) => {
