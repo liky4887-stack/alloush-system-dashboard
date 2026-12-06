@@ -17,8 +17,9 @@ export default function EndedDocsTab({ employees, onRefresh }: { employees: Empl
   const handleRestore = async (emp: Employee) => {
     if (!window.confirm(t('ed.confirmReactivate', { name: emp.name }))) return;
     setActionLoading(emp.id);
-    await supabase.from('employees').update({ auth_status: 'active' }).eq('id', emp.id);
+    const { error } = await supabase.from('employees').update({ auth_status: 'active' }).eq('id', emp.id);
     setActionLoading(null);
+    if (error) return alert(t('common.errorWith', { msg: error.message }));
     onRefresh();
   };
 

@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { supabase } from '@/lib/supabase';
 import { EmployeeRequest, HealthCertRequest } from '@/types';
 import { Loader2, CheckCircle2, XCircle, Clock, Check, X, UserPlus, Trash2, HeartPulse } from 'lucide-react';
-import { NATIONALITIES } from '@/data/mock';
+import { NATIONALITIES } from '@/lib/constants';
 import { useLang } from '@/i18n';
 
 const ALL_RIGS = ['B2', 'B3', 'B5', 'B6', 'B7', 'B8', 'B9', 'B10', 'B11', 'LAHEEB', 'UNASSIGNED'];
@@ -20,7 +20,7 @@ export default function EmployeeRequestsTab({ isHr, userRig, onRefreshEmployees 
   const [addLoading, setAddLoading] = useState(false);
   const [addForm, setAddForm] = useState({ name: '', employee_number: '', position: '', nationality: '', customNationality: '', rig: 'B2' });
 
-  const fetchRequests = async () => {
+  const fetchRequests = useCallback(async () => {
     setLoading(true);
     
     // Fetch Employee Requests
@@ -36,11 +36,11 @@ export default function EmployeeRequestsTab({ isHr, userRig, onRefreshEmployees 
     if (hData) setHealthRequests(hData as HealthCertRequest[]);
 
     setLoading(false);
-  };
+  }, [isHr, userRig]);
 
   useEffect(() => {
     fetchRequests();
-  }, [isHr, userRig]);
+  }, [fetchRequests]);
 
   useEffect(() => {
     const channel = supabase.channel('realtime-all-requests')
@@ -51,7 +51,7 @@ export default function EmployeeRequestsTab({ isHr, userRig, onRefreshEmployees 
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [isHr, userRig]);
+  }, [fetchRequests]);
 
   const handleApproveEmp = async (req: EmployeeRequest) => {
     setActionLoading(req.id);
@@ -63,16 +63,22 @@ export default function EmployeeRequestsTab({ isHr, userRig, onRefreshEmployees 
         .eq('employee_number', req.employee_number)
         .select();
 
-      if (updateError) { alert("Error removing employee: " + updateError.message); setActionLoading(null); return; }
+      if (updateError) { alert(t('common.errorWith', { msg: updateError.message })); setActionLoading(null); return; }
       if (!updated || updated.length === 0) { alert(t('er.notFound')); setActionLoading(null); return; }
+
+      const { error: statusError } = await supabase.from('employee_requests').update({ status: 'approved' }).eq('id', req.id);
+      if (statusError) { alert(t('common.errorWith', { msg: statusError.message })); setActionLoading(null); return; }
     } else {
-      const { error: insertError } = await supabase.from('employees').insert({
-        name: req.name, employee_number: req.employee_number, position: req.position, nationality: req.nationality, rig: req.rig
-      });
-      if (insertError) { alert("Error adding employee: " + insertError.message); setActionLoading(null); return; }
+      // Atomic server-side: validates duplicate numbers and flips the status
+      // in the same transaction.
+      const { error: approveError } = await supabase.rpc('hr_approve_employee_request', { p_request_id: req.id });
+      if (approveError) {
+        alert(approveError.code === '23505' ? t('emp.numberUsed') : t('common.errorWith', { msg: approveError.message }));
+        setActionLoading(null);
+        return;
+      }
     }
 
-    await supabase.from('employee_requests').update({ status: 'approved' }).eq('id', req.id);
     setActionLoading(null);
     fetchRequests();
     onRefreshEmployees();
@@ -80,39 +86,44 @@ export default function EmployeeRequestsTab({ isHr, userRig, onRefreshEmployees 
 
   const handleDenyEmp = async (id: string) => {
     setActionLoading(id);
-    await supabase.from('employee_requests').update({ status: 'denied' }).eq('id', id);
+    const { error } = await supabase.from('employee_requests').update({ status: 'denied' }).eq('id', id);
     setActionLoading(null);
+    if (error) return alert(t('common.errorWith', { msg: error.message }));
     fetchRequests();
   };
 
   const handleApproveHealth = async (req: HealthCertRequest) => {
     setActionLoading(req.id);
-    await supabase.from('health_cert_requests').update({ status: 'approved' }).eq('id', req.id);
+    const { error } = await supabase.from('health_cert_requests').update({ status: 'approved' }).eq('id', req.id);
     setActionLoading(null);
+    if (error) return alert(t('common.errorWith', { msg: error.message }));
     fetchRequests();
     onRefreshEmployees(); // Refreshes the main employee list to show the new date
   };
 
   const handleDenyHealth = async (id: string) => {
     setActionLoading(id);
-    await supabase.from('health_cert_requests').update({ status: 'denied' }).eq('id', id);
+    const { error } = await supabase.from('health_cert_requests').update({ status: 'denied' }).eq('id', id);
     setActionLoading(null);
+    if (error) return alert(t('common.errorWith', { msg: error.message }));
     fetchRequests();
   };
 
   const handleDeletePermanentEmp = async (id: string) => {
     if (!window.confirm(t('vac.confirmDelete'))) return;
     setActionLoading(id);
-    await supabase.from('employee_requests').delete().eq('id', id);
+    const { error } = await supabase.from('employee_requests').delete().eq('id', id);
     setActionLoading(null);
+    if (error) return alert(t('common.errorWith', { msg: error.message }));
     fetchRequests();
   };
 
   const handleDeletePermanentHealth = async (id: string) => {
     if (!window.confirm(t('vac.confirmDelete'))) return;
     setActionLoading(id);
-    await supabase.from('health_cert_requests').delete().eq('id', id);
+    const { error } = await supabase.from('health_cert_requests').delete().eq('id', id);
     setActionLoading(null);
+    if (error) return alert(t('common.errorWith', { msg: error.message }));
     fetchRequests();
   };
 
@@ -122,7 +133,7 @@ export default function EmployeeRequestsTab({ isHr, userRig, onRefreshEmployees 
     const finalNat = addForm.nationality === 'OTHER' ? addForm.customNationality : addForm.nationality;
     const { error } = await supabase.from('employees').insert({ name: addForm.name, employee_number: addForm.employee_number, position: addForm.position, nationality: finalNat, rig: addForm.rig });
     setAddLoading(false);
-    if (error) return alert(error.message);
+    if (error) return alert(error.code === '23505' ? t('emp.numberUsed') : t('common.errorWith', { msg: error.message }));
     setIsAdding(false);
     setAddForm({ name: '', employee_number: '', position: '', nationality: '', customNationality: '', rig: 'B2' });
     onRefreshEmployees();
@@ -134,7 +145,7 @@ export default function EmployeeRequestsTab({ isHr, userRig, onRefreshEmployees 
     setActionLoading('clear');
     const { error } = await supabase.rpc('hr_archive_processed_employee_requests');
     if (error) {
-      alert(t('er.clearError') + error.message);
+      alert(t('common.errorWith', { msg: error.message }));
     } else {
       setRequests((prev) => prev.filter((r) => r.status === 'pending'));
     }

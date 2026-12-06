@@ -878,6 +878,7 @@ function startEngine(
     raf = 0
     const dt = Math.min(0.1, (now - last) / 1000)
     last = now
+    if (!live.current) return
     const { settings: P, loop, speed, time: fixed } = live.current
     const end = endOf(P)
     if (fixed !== undefined) {

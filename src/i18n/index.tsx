@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- exports hooks and helpers next to the provider by design */
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 
 export type Lang = 'ar' | 'en';
@@ -23,6 +24,9 @@ const STRINGS = {
   'tab.requests': { ar: 'الطلبات', en: 'Requests' },
   'tab.expiringDocs': { ar: 'التصاريح', en: 'Expiring Documents' },
   'tab.endedDocs': { ar: 'التصاريح المنتهية', en: 'Ended Documents' },
+  'nav.main': { ar: 'الرئيسية', en: 'Main' },
+  'nav.people': { ar: 'الموظفون والإجازات', en: 'People & Leave' },
+  'nav.compliance': { ar: 'التصاريح', en: 'Compliance' },
 
   // ---- Sign in ----
   'signin.hrOption': { ar: 'الموارد البشرية', en: 'HR' },
@@ -72,6 +76,8 @@ const STRINGS = {
   'common.saveEmployee': { ar: 'حفظ الموظف', en: 'Save employee' },
   'common.sendToHR': { ar: 'إرسال الطلب إلى الموارد البشرية', en: 'Send request to HR' },
   'common.reject': { ar: 'رفض', en: 'Reject' },
+  'common.errorWith': { ar: 'خطأ: {msg}', en: 'Error: {msg}' },
+  'common.typeCountToConfirm': { ar: 'هذا الإجراء نهائي. اكتب {n} للتأكيد.', en: 'This cannot be undone. Type {n} to confirm.' },
   'common.edit': { ar: 'تعديل', en: 'Edit' },
   'common.departureDate': { ar: 'تاريخ الخروج', en: 'Departure date' },
   'common.returnDate': { ar: 'تاريخ العودة', en: 'Return date' },
@@ -124,6 +130,7 @@ const STRINGS = {
   'emp.numberUsed': { ar: 'هذا الرقم الوظيفي مستخدم بالفعل.', en: 'This employee number is already in use.' },
   'emp.numberUsedBefore': { ar: 'هذا الرقم مستخدم مسبقاً.', en: 'This number has been used before.' },
   'emp.requestSent': { ar: 'تم إرسال الطلب.', en: 'Request sent.' },
+  'emp.searchFirst': { ar: 'يرجى البحث عن الموظف واختياره أولاً.', en: 'Please search and select an employee first.' },
   'emp.confirmRemove': { ar: 'هل أنت متأكد من طلب إزالة "{name}"؟', en: 'Are you sure you want to request the removal of "{name}"?' },
   'emp.healthSent': { ar: 'تم إرسال طلب تحديث الشهادة الصحية إلى الموارد البشرية.', en: 'Health certificate update request sent to HR.' },
   'emp.vacationSent': { ar: 'تم إرسال طلب الإجازة.', en: 'Vacation request sent.' },
@@ -240,6 +247,40 @@ const STRINGS = {
   'ed.subtitle': { ar: 'الموظفون الذين تم إنهاء تصاريحهم', en: 'Employees whose authorizations were ended' },
   'ed.empty': { ar: 'لا توجد تصاريح منتهية.', en: 'No ended authorizations.' },
   'ed.restore': { ar: 'استعادة', en: 'Restore' },
+  // ---- Craft layer (palette, toast, charts) ----
+  'ui.search': { ar: 'بحث سريع', en: 'Quick search' },
+  'ui.palettePlaceholder': { ar: 'ابحث عن موظف أو صفحة...', en: 'Search employees or pages...' },
+  'ui.pages': { ar: 'الصفحات', en: 'Pages' },
+  'ui.employees': { ar: 'الموظفون', en: 'Employees' },
+  'ui.noResults': { ar: 'لا توجد نتائج.', en: 'No results.' },
+  'ui.hintNav': { ar: 'تنقل بالأسهم', en: 'Arrows to move' },
+  'ui.hintOpen': { ar: 'Enter للفتح', en: 'Enter to open' },
+  'ui.hintClose': { ar: 'Esc للإغلاق', en: 'Esc to close' },
+  'ui.saved': { ar: 'تم تنفيذ العملية بنجاح', en: 'Done. Changes saved.' },
+  'ui.chartRigs': { ar: 'الموظفون حسب الحفارة', en: 'Employees by rig' },
+  'ui.chartDocs': { ar: 'انتهاء التصاريح والشهادات الصحية (6 أشهر)', en: 'Authorizations and health certificates expiring (6 months)' },
+  'ui.legendAuth': { ar: 'التصاريح', en: 'Authorizations' },
+  'ui.legendHealth': { ar: 'الشهادات الصحية', en: 'Health certificates' },
+  'ui.chartNoDocs': { ar: 'لا توجد تواريخ انتهاء خلال الأشهر الستة القادمة.', en: 'No expiry dates in the next six months.' },
+
+  // ---- Corbel diagrams (hybrid C overview) ----
+  'dia.gaugeTitle': { ar: 'اكتمال السجلات', en: 'Record completeness' },
+  'dia.gaugeTip': { ar: 'نسبة الموظفين الذين لديهم حفارة ووظيفة وجنسية وتاريخا انتهاء (التصريح والشهادة الصحية) مسجلة.', en: 'Share of employees with a rig, a position, a nationality and both expiry dates (authorization and health certificate) recorded.' },
+  'dia.of100': { ar: 'من 100 نقطة', en: 'of 100 points' },
+  'dia.gaugeNote': { ar: '{n} من {m} سجلاً مكتملاً', en: '{n} of {m} records complete' },
+  'dia.gaugeSub': { ar: 'أكمل بيانات الموظفين الناقصة من صفحة الموظفين.', en: 'Fill in the missing records from the Employees page.' },
+  'dia.seeEmployees': { ar: 'عرض الموظفين', en: 'See employees' },
+  'dia.joinersTitle': { ar: 'الموظفون الجدد حسب الشهر', en: 'New joiners by month' },
+  'dia.joinersTip': { ar: 'عدد الموظفين حسب شهر التعيين. {n} موظفاً بدون تاريخ تعيين مسجل.', en: 'Employees by joining month. {n} employees have no recorded joining date.' },
+  'dia.joiners': { ar: 'الموظفون الجدد', en: 'Joiners' },
+  'dia.vsLastYear': { ar: 'مقارنة بالعام الماضي', en: 'vs last year' },
+  'dia.soFar': { ar: '{n} حتى الآن هذا العام', en: '{n} so far this year' },
+  'dia.inYear': { ar: '{n} في {y}', en: '{n} in {y}' },
+  'dia.avg': { ar: 'المتوسط {n}', en: 'avg {n}' },
+  'dia.yearLabel': { ar: 'السنة', en: 'Year' },
+  'dia.splitTitle': { ar: 'توزيع الموظفين', en: 'Workforce split' },
+  'dia.splitTip': { ar: 'الموظفون الحاليون حسب حالة التعيين على الحفارات.', en: 'Current employees by rig assignment status.' },
+  'dia.onRigs': { ar: 'على الحفارات', en: 'On rigs' },
 } as const;
 
 export type StringKey = keyof typeof STRINGS;

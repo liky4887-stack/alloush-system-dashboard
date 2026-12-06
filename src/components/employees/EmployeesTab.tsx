@@ -3,10 +3,9 @@ import { createPortal } from 'react-dom';
 import { Employee } from '@/types';
 import { ChevronDown, ChevronRight, Search, UserPlus, Phone, X, Loader2, Edit2, Palmtree, UserMinus, Download, AlertCircle, Trash2, ArrowRightLeft, ShieldAlert, HeartPulse } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import { NATIONALITIES } from '@/data/mock';
+import { NATIONALITIES } from '@/lib/constants';
+import { ALL_RIGS, normalizeRig } from '@/lib/rigs';
 import { useLang, rigLabel } from '@/i18n';
-
-const ALL_RIGS = ['B2', 'B3', 'B5', 'B6', 'B7', 'B8', 'B9', 'B10', 'B11', 'LAHEEB', 'UNASSIGNED'];
 
 interface Props {
   employees: Employee[];
@@ -37,7 +36,7 @@ export default function EmployeesTab({ employees, onRefresh, isHr, userRig, init
   const [isAddingReq, setIsAddingReq] = useState(false);
   const [addReqLoading, setAddReqLoading] = useState(false);
   const [addReqForm, setAddReqForm] = useState({ name: '', employee_number: '', position: '', nationality: '', customNationality: '' });
-  const [allDbEmployees, setAllDbEmployees] = useState<Employee[]>([]);
+  const [searchResults, setSearchResults] = useState<Employee[]>([]);
   const [searchReq, setSearchReq] = useState('');
 
   const [editingEmployee, setEditingEmployee] = useState<Employee | null>(null);
@@ -64,25 +63,25 @@ export default function EmployeesTab({ employees, onRefresh, isHr, userRig, init
   }, []);
 
   useEffect(() => {
-    if (initialRig && !expandedRigs.includes(initialRig)) setExpandedRigs(prev => [...prev, initialRig]);
+    if (initialRig) setExpandedRigs(prev => prev.includes(initialRig) ? prev : [...prev, initialRig]);
   }, [initialRig]);
 
   useEffect(() => {
-    if (isAddingReq) {
-      supabase.from('employees').select('*').order('employee_number', { ascending: true }).range(0, 5000).then(({ data }) => {
-        if (data) setAllDbEmployees(data as Employee[]);
+    if (!isAddingReq || searchReq.trim().length < 2) { setSearchResults([]); return; }
+    const timer = setTimeout(() => {
+      supabase.rpc('supervisor_search_employees', { p_query: searchReq.trim() }).then(({ data, error }) => {
+        setSearchResults(error || !data ? [] : (data as Employee[]));
       });
-    }
-  }, [isAddingReq]);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [isAddingReq, searchReq]);
 
   const toggleRig = (rig: string) => setExpandedRigs(prev => prev.includes(rig) ? prev.filter(r => r !== rig) : [...prev, rig]);
 
   const filtered = employees.filter(e => e.name.includes(search) || e.employee_number.includes(search) || (e.position && e.position.toLowerCase().includes(search.toLowerCase())));
 
   const grouped = filtered.reduce((acc, emp) => {
-    let rig = emp.rig || 'UNASSIGNED';
-    if (rig === 'ساحة اللهيب' || rig === 'الهيب' || rig === 'laheeb' || rig === 'لهيب') rig = 'LAHEEB';
-    if (rig.trim() === '') rig = 'UNASSIGNED';
+    const rig = normalizeRig(emp.rig);
     if (!acc[rig]) acc[rig] = [];
     acc[rig].push(emp);
     return acc;
@@ -104,21 +103,21 @@ export default function EmployeesTab({ employees, onRefresh, isHr, userRig, init
 
   const handleBulkDelete = async () => {
     if (!window.confirm(t('emp.confirmDeleteSelected', { n: selectedIds.length }))) return;
+    const typed = window.prompt(t('common.typeCountToConfirm', { n: selectedIds.length }));
+    if (typed === null || typed.trim() !== String(selectedIds.length)) return;
     setBulkLoading(true);
-    const selectedEmps = employees.filter(e => selectedIds.includes(e.id));
-    const empNumbers = selectedEmps.map(e => e.employee_number);
-    await supabase.from('vacation_requests').delete().in('employee_number', empNumbers);
-    await supabase.from('employee_requests').delete().in('employee_number', empNumbers);
-    await supabase.from('employees').delete().in('id', selectedIds);
+    const { error } = await supabase.rpc('hr_bulk_delete_employees', { p_employee_ids: selectedIds });
     setBulkLoading(false);
+    if (error) return alert(t('common.errorWith', { msg: error.message }));
     setSelectedIds([]);
     onRefresh();
   };
 
   const handleBulkTransfer = async () => {
     setBulkLoading(true);
-    await supabase.from('employees').update({ rig: bulkTargetRig }).in('id', selectedIds);
+    const { error } = await supabase.rpc('hr_bulk_transfer_employees', { p_employee_ids: selectedIds, p_target_rig: bulkTargetRig });
     setBulkLoading(false);
+    if (error) return alert(t('common.errorWith', { msg: error.message }));
     setSelectedIds([]);
     setBulkTransferModal(false);
     onRefresh();
@@ -127,8 +126,9 @@ export default function EmployeesTab({ employees, onRefresh, isHr, userRig, init
   const handleRemoveAll = async (rig: string) => {
     if (!window.confirm(t('emp.confirmRemoveAll', { rig }))) return;
     setBulkLoading(true);
-    await supabase.from('employees').update({ rig: 'UNASSIGNED' }).eq('rig', rig);
+    const { error } = await supabase.rpc('hr_remove_all_from_rig', { p_rig: rig });
     setBulkLoading(false);
+    if (error) return alert(t('common.errorWith', { msg: error.message }));
     onRefresh();
   };
 
@@ -154,12 +154,12 @@ export default function EmployeesTab({ employees, onRefresh, isHr, userRig, init
   const handleAddRequest = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!userRig) return;
-    if (!addReqForm.employee_number) return alert("Please search and select an employee first.");
+    if (!addReqForm.employee_number) return alert(t('emp.searchFirst'));
     setAddReqLoading(true);
     const finalNat = addReqForm.nationality === 'OTHER' ? addReqForm.customNationality : addReqForm.nationality;
     const { error } = await supabase.from('employee_requests').insert({ name: addReqForm.name, employee_number: addReqForm.employee_number, position: addReqForm.position, nationality: finalNat, rig: userRig, requested_by: (await supabase.auth.getUser()).data.user?.id, request_type: 'ADD' });
     setAddReqLoading(false);
-    if (error) alert(error.message);
+    if (error) alert(t('common.errorWith', { msg: error.message }));
     else {
       alert(t('emp.requestSent'));
       setIsAddingReq(false);
@@ -172,7 +172,7 @@ export default function EmployeesTab({ employees, onRefresh, isHr, userRig, init
     const confirmed = window.confirm(t('emp.confirmRemove', { name: emp.name }));
     if (!confirmed) return;
     const { error } = await supabase.from('employee_requests').insert({ name: emp.name, employee_number: emp.employee_number, position: emp.position, nationality: emp.nationality, rig: emp.rig, requested_by: (await supabase.auth.getUser()).data.user?.id, request_type: 'REMOVE' });
-    if (error) alert("Error: " + error.message);
+    if (error) alert(t('common.errorWith', { msg: error.message }));
     else alert(t('emp.requestSent'));
   };
 
@@ -229,8 +229,9 @@ export default function EmployeesTab({ employees, onRefresh, isHr, userRig, init
   const handleAuthUpdate = async () => {
     if (!editingAuthEmp) return;
     setAuthLoading(true);
-    await supabase.from('employees').update({ auth_expiry_date: authDate || null }).eq('id', editingAuthEmp.id);
+    const { error } = await supabase.from('employees').update({ auth_expiry_date: authDate || null }).eq('id', editingAuthEmp.id);
     setAuthLoading(false);
+    if (error) return alert(t('common.errorWith', { msg: error.message }));
     setEditingAuthEmp(null);
     onRefresh();
   };
@@ -268,7 +269,7 @@ export default function EmployeesTab({ employees, onRefresh, isHr, userRig, init
     setVacationLoading(emp.id);
     const { error } = await supabase.from('vacation_requests').insert({ employee_number: emp.employee_number, employee_name: emp.name, rig: emp.rig, requested_by: (await supabase.auth.getUser()).data.user?.id });
     setVacationLoading(null);
-    if (error) alert("Error: " + error.message);
+    if (error) alert(t('common.errorWith', { msg: error.message }));
     else {
       alert(t('emp.vacationSent'));
       fetchActiveVacations();
@@ -611,7 +612,7 @@ export default function EmployeesTab({ employees, onRefresh, isHr, userRig, init
               <input type="text" placeholder={t('common.searchByNameOrNumber')} value={searchReq} onChange={e => setSearchReq(e.target.value)} className="w-full bg-[#3a332d] border border-[#524a43] rounded-lg py-2 px-3 text-[#f4f0ea] focus:border-[#d4b896] focus:outline-none" />
               {searchReq.length >= 2 && !addReqForm.employee_number && (
                 <div className="absolute z-10 w-full mt-1 bg-[#1C1815] border border-[#524a43] rounded-lg max-h-40 overflow-y-auto shadow-xl">
-                  {allDbEmployees.filter(e => e.name.includes(searchReq) || e.employee_number.includes(searchReq)).map(emp => (
+                  {searchResults.map(emp => (
                     <div key={emp.id} onClick={() => { const isCustomNat = emp.nationality && !NATIONALITIES.includes(emp.nationality); setAddReqForm({ name: emp.name, employee_number: emp.employee_number, position: emp.position || '', nationality: isCustomNat ? 'OTHER' : (emp.nationality || ''), customNationality: isCustomNat ? (emp.nationality || '') : '' }); setSearchReq(''); }} className="p-2.5 hover:bg-[#3a332d] cursor-pointer text-sm text-[#f4f0ea] border-b border-[#524a43]/50 last:border-0 transition-colors">
                       {emp.name} - {emp.employee_number} ({emp.rig})
                     </div>

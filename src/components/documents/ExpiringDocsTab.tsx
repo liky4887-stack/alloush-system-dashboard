@@ -91,8 +91,9 @@ export default function ExpiringDocsTab({ employees, onRefresh }: { employees: E
   const handleEndAuth = async (emp: Employee) => {
     if (!window.confirm(t('xd.confirmEnd', { name: emp.name }))) return;
     setActionLoading(emp.id);
-    await supabase.from('employees').update({ auth_status: 'ended' }).eq('id', emp.id);
+    const { error } = await supabase.from('employees').update({ auth_status: 'ended' }).eq('id', emp.id);
     setActionLoading(null);
+    if (error) return alert(t('common.errorWith', { msg: error.message }));
     onRefresh();
   };
 
@@ -105,11 +106,12 @@ export default function ExpiringDocsTab({ employees, onRefresh }: { employees: E
   const handleExtend = async () => {
     if (!editingEmp) return;
     setEditLoading(true);
-    await supabase.from('employees').update({
+    const { error } = await supabase.from('employees').update({
       auth_expiry_date: editAuthDate || null,
       health_cert_expiry_date: editHealthDate || null
     }).eq('id', editingEmp.id);
     setEditLoading(false);
+    if (error) return alert(t('common.errorWith', { msg: error.message }));
     setEditingEmp(null);
     onRefresh();
   };

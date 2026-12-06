@@ -1,12 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { supabase } from '@/lib/supabase';
-import { VacationRequest, Employee, TravelMode } from '@/types';
-import { LIBYA_DESTINATIONS, INTERNATIONAL_DESTINATIONS } from '@/data/mock';
+import { VacationRequest, TravelMode } from '@/types';
+import { LIBYA_DESTINATIONS, INTERNATIONAL_DESTINATIONS } from '@/lib/constants';
 import { useLang } from '@/i18n';
 import { Loader2, CheckCircle2, XCircle, Clock, MapPin, Plane, Hotel, X, Trash2 } from 'lucide-react';
 
-export default function VacationsTab({ isHr, userRig, employees }: { isHr: boolean, userRig: string | null, employees: Employee[] }) {
+export default function VacationsTab({ isHr, userRig }: { isHr: boolean, userRig: string | null }) {
   const { t, destLabel } = useLang();
   const [tab, setTab] = useState<'pending' | 'approved' | 'denied'>('pending');
   const [requests, setRequests] = useState<VacationRequest[]>([]);
@@ -23,18 +23,18 @@ export default function VacationsTab({ isHr, userRig, employees }: { isHr: boole
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [isClearing, setIsClearing] = useState(false);
 
-  const fetchRequests = async () => {
+  const fetchRequests = useCallback(async () => {
     setLoading(true);
     let query = supabase.from('vacation_requests').select('*').eq('status', tab).order('start_date', { ascending: true, nullsFirst: false });
     if (!isHr && userRig) query = query.eq('rig', userRig);
     const { data } = await query;
     if (data) setRequests(data as VacationRequest[]);
     setLoading(false);
-  };
+  }, [tab, isHr, userRig]);
 
   useEffect(() => {
     fetchRequests();
-  }, [tab, isHr, userRig]);
+  }, [fetchRequests]);
 
   useEffect(() => {
     const channel = supabase.channel('realtime-vacations')
@@ -46,39 +46,45 @@ export default function VacationsTab({ isHr, userRig, employees }: { isHr: boole
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [tab, isHr, userRig]);
+  }, [fetchRequests]);
 
   const handleDeny = async (id: string) => {
     setActionLoading(id);
-    await supabase.from('vacation_requests').update({ status: 'denied' }).eq('id', id);
+    const { error } = await supabase.from('vacation_requests').update({ status: 'denied' }).eq('id', id);
     setActionLoading(null);
+    if (error) return alert(t('common.errorWith', { msg: error.message }));
     fetchRequests();
   };
 
   const handleStopVacation = async (id: string) => {
     if (!window.confirm(t('vac.confirmEnd'))) return;
     setActionLoading(id);
-    await supabase.from('vacation_requests').update({
+    const { error } = await supabase.from('vacation_requests').update({
       status: 'completed',
       end_date: new Date().toISOString()
     }).eq('id', id);
     setActionLoading(null);
+    if (error) return alert(t('common.errorWith', { msg: error.message }));
     fetchRequests();
   };
 
   const handleDeletePermanent = async (id: string) => {
     if (!window.confirm(t('vac.confirmDelete'))) return;
     setActionLoading(id);
-    await supabase.from('vacation_requests').delete().eq('id', id);
+    const { error } = await supabase.from('vacation_requests').delete().eq('id', id);
     setActionLoading(null);
+    if (error) return alert(t('common.errorWith', { msg: error.message }));
     fetchRequests();
   };
 
   const handleClearAll = async () => {
     if (!window.confirm(t('vac.confirmClearDenied'))) return;
+    const typed = window.prompt(t('common.typeCountToConfirm', { n: requests.length }));
+    if (typed === null || typed.trim() !== String(requests.length)) return;
     setIsClearing(true);
-    await supabase.from('vacation_requests').delete().eq('status', 'denied');
+    const { error } = await supabase.rpc('hr_clear_vacation_requests', { p_status: 'denied' });
     setIsClearing(false);
+    if (error) return alert(t('common.errorWith', { msg: error.message }));
     fetchRequests();
   };
 
@@ -93,32 +99,22 @@ export default function VacationsTab({ isHr, userRig, employees }: { isHr: boole
   };
 
   const handleApprove = async () => {
-    if (!editingReq || !editDestination) return;
+    if (!editingReq || !editDestination || !editStartDate || !editEndDate) return;
     setActionLoading(editingReq.id);
 
-    let route: string[] = [];
-    if (editTravelMode === 'car') route = ['الهيب', 'طرابلس', editDestination];
-    else if (editingReq.rig === 'LAHEEB') route = ['الهيب', 'طرابلس', editDestination];
-    else route = ['الهيب', 'طرابلس', 'تونس', editDestination];
-
-    await supabase.from('vacation_requests').update({
-      status: 'approved',
-      destination: 'الهيب',
-      travel_mode: editTravelMode,
-      flight_ticket_confirmed: editFlight,
-      hotel_confirmed: editHotel,
-      route_stops: route
-    }).eq('id', editingReq.id);
-
-    if (editStartDate && editEndDate) {
-      await supabase.rpc('hr_set_vacation_schedule', {
-        p_request_id: editingReq.id,
-        p_start_date: editStartDate,
-        p_end_date: editEndDate
-      });
-    }
+    // Atomic: details, route and schedule are written in one transaction.
+    const { error } = await supabase.rpc('hr_approve_vacation', {
+      p_request_id: editingReq.id,
+      p_final_destination: editDestination,
+      p_travel_mode: editTravelMode,
+      p_flight_confirmed: editFlight,
+      p_hotel_confirmed: editHotel,
+      p_start_date: editStartDate,
+      p_end_date: editEndDate
+    });
 
     setActionLoading(null);
+    if (error) return alert(t('common.errorWith', { msg: error.message }));
     setEditingReq(null);
     fetchRequests();
   };
@@ -255,7 +251,7 @@ export default function VacationsTab({ isHr, userRig, employees }: { isHr: boole
 
             <div className="pt-4 flex justify-end gap-3 mt-4 border-t border-[#524a43]">
               <button onClick={() => setEditingReq(null)} className="px-4 py-2 text-[#a8a19b] hover:text-[#f4f0ea] transition-colors">{t('common.cancel')}</button>
-              <button onClick={handleApprove} disabled={actionLoading === editingReq.id || !editDestination} className="bg-[#d4b896] hover:bg-[#c4a886] text-[#2a241f] px-4 py-2 rounded-lg font-bold transition-colors flex items-center gap-2 disabled:opacity-50">
+              <button onClick={handleApprove} disabled={actionLoading === editingReq.id || !editDestination || !editStartDate || !editEndDate} className="bg-[#d4b896] hover:bg-[#c4a886] text-[#2a241f] px-4 py-2 rounded-lg font-bold transition-colors flex items-center gap-2 disabled:opacity-50">
                 {actionLoading === editingReq.id ? <Loader2 className="animate-spin" size={16} /> : t('vac.approveAndSave')}
               </button>
             </div>

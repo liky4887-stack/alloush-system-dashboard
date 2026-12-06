@@ -1,0 +1,80 @@
+/* ===== Corbel diagrams inside hybrid C (?v=c) =====
+   Structure and motion are Corbel's; every surface and tone is our hybrid's:
+   glass cards, blue-ish gradient tones over the sunset photo, no gold. Scoped
+   under .cbd so nothing else in the app is touched. */
+
+html[data-variant="c"] .cbd {
+  --cbd-text: #f2ecdf;
+  --cbd-muted: #c4cfdf;
+  --cbd-faint: #98a6bb;
+  /* blue-ish gradient tones, in step with the hybrid's cool glass borders */
+  --cbd-primary: #8fb4d9;
+  --cbd-primary-2: #c9dcf0;
+  --cbd-primary-ink: #6d93b8;
+  --cbd-c1: #8fb4d9;
+  --cbd-c2: #c9dcf0;
+  --cbd-c3: #5f7d9c;
+  --cbd-well: rgba(255, 255, 255, .08);
+  --cbd-line: rgba(220, 230, 245, .14);
+  --cbd-line-2: rgba(220, 230, 245, .25);
+  --cbd-surface: #23303d;
+  --cbd-hatch: rgba(160, 195, 230, .28);
+  --cbd-hatch-bg: rgba(160, 195, 230, .07);
+  --cbd-up: #b9d6c2;
+  --cbd-up-soft: rgba(185, 214, 194, .14);
+  --cbd-down: #e0b8a5;
+  --cbd-down-soft: rgba(224, 184, 165, .14);
+  color: var(--cbd-text);
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-variant="c"] .cbd-muted { color: var(--cbd-muted); }
+html[data-variant="c"] .cbd-faint { color: var(--cbd-faint); }
+html[data-variant="c"] .cbd-well { background: var(--cbd-well); }
+
+/* cards: the hybrid's own chart glass (same as .c-chart) */
+html[data-variant="c"] .cbd-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--sp-3); }
+html[data-variant="c"] .cbd-card {
+  grid-column: span 12; min-width: 0; padding: var(--sp-4); border-radius: var(--r-lg);
+  background: rgba(255, 255, 255, .05); border: 1px solid var(--cbd-line);
+}
+@media (min-width: 1100px) {
+  html[data-variant="c"] .cbd-span4 { grid-column: span 4; }
+  html[data-variant="c"] .cbd-span5 { grid-column: span 5; }
+  html[data-variant="c"] .cbd-span7 { grid-column: span 7; }
+  html[data-variant="c"] .cbd-span8 { grid-column: span 8; }
+}
+
+/* delta chip (Corbel .cb-delta) */
+html[data-variant="c"] .cbd-delta {
+  display: inline-flex; align-items: center; gap: 2px; height: 20px; padding: 0 7px 0 5px;
+  border-radius: 999px; background: var(--cbd-up-soft); color: var(--cbd-up);
+  font-size: 11px; font-weight: 700;
+}
+html[data-variant="c"] .cbd-delta.is-down { background: var(--cbd-down-soft); color: var(--cbd-down); }
+html[data-variant="c"] .cbd-delta.is-down svg { transform: rotate(180deg); }
+
+/* segmented pill (Corbel small Segmented) */
+html[data-variant="c"] .cbd-seg-pill { background: rgba(255, 255, 255, .14); box-shadow: 0 2px 8px rgba(0, 0, 0, .25); }
+
+/* bars: hatch fill and the travelling lens (Corbel .cb-hatch / .cb-lens) */
+html[data-variant="c"] .cbd-hatch {
+  background: repeating-linear-gradient(-45deg, var(--cbd-hatch) 0 2px, transparent 2px 7px), var(--cbd-hatch-bg);
+}
+html[data-variant="c"] .cbd-lens {
+  background: linear-gradient(180deg, var(--cbd-primary-2), var(--cbd-primary) 40%, var(--cbd-primary-ink));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+
+/* tooltip riding the lens (Corbel .cb-tip) */
+html[data-variant="c"] .cbd-tip { background: #101c28; color: #e8f0f7; box-shadow: 0 24px 60px -18px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .08); }
+
+/* average tag on the dashed line */
+html[data-variant="c"] .cbd-avg { background: rgba(95, 125, 156, .25); color: var(--cbd-c2); }
+
+/* keep the chart focus ring visible on glass */
+html[data-variant="c"] .cbd :focus-visible { outline: 2px solid var(--cbd-text); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-variant="c"] .cbd * { animation: none !important; }
+}

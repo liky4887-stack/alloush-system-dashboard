@@ -84,3 +84,28 @@ export interface Rig {
   total: number;
   suspended: number;
 }
+
+export interface EmployeeRequest {
+  id: string;
+  name: string;
+  employee_number: string;
+  position?: string;
+  nationality?: string;
+  rig: string;
+  requested_by: string;
+  request_type: 'ADD' | 'REMOVE';
+  status: string;
+  created_at?: string;
+}
+
+export interface HealthCertRequest {
+  id: string;
+  employee_id: string;
+  employee_number: string;
+  employee_name: string;
+  rig: string;
+  requested_by: string;
+  proposed_date: string;
+  status: string;
+  created_at?: string;
+}

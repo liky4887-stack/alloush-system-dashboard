@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { TimesheetRow } from '@/types';
 import { useLang } from '@/i18n';
@@ -15,7 +15,7 @@ export default function TimesheetTab({ isHr, userRig }: Props) {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
 
-  const fetchTimesheet = async () => {
+  const fetchTimesheet = useCallback(async () => {
     setLoading(true);
     let query = supabase.from('v_vacation_timesheet').select('*').order('actual_start_date', { ascending: false });
     if (!isHr && userRig) query = query.eq('rig', userRig);
@@ -25,7 +25,7 @@ export default function TimesheetTab({ isHr, userRig }: Props) {
       setRows(data as TimesheetRow[]);
     }
     setLoading(false);
-  };
+  }, [isHr, userRig]);
 
   useEffect(() => {
     fetchTimesheet();
@@ -35,7 +35,7 @@ export default function TimesheetTab({ isHr, userRig }: Props) {
       })
       .subscribe();
     return () => { supabase.removeChannel(channel); };
-  }, [isHr, userRig]);
+  }, [fetchTimesheet]);
 
   const filtered = rows.filter(r => 
     r.employee_name.includes(search) || r.employee_number.includes(search)

@@ -1,16 +1,16 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { VacationRequest } from '@/types';
 import { useLang } from '@/i18n';
 import { CalendarCheck, User, Clock, MapPin, Briefcase, Trash2, Loader2 } from 'lucide-react';
 
 export default function EndedVacationsTab() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [requests, setRequests] = useState<VacationRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [isClearing, setIsClearing] = useState(false);
 
-  const fetchEnded = async () => {
+  const fetchEnded = useCallback(async () => {
     setLoading(true);
     const { data } = await supabase
       .from('vacation_requests')
@@ -20,7 +20,7 @@ export default function EndedVacationsTab() {
     
     if (data) setRequests(data as VacationRequest[]);
     setLoading(false);
-  };
+  }, []);
 
   useEffect(() => {
     fetchEnded();
@@ -34,19 +34,22 @@ export default function EndedVacationsTab() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, []);
+  }, [fetchEnded]);
 
   const handleClearAll = async () => {
     if (!window.confirm(t('ev.confirmClear'))) return;
+    const typed = window.prompt(t('common.typeCountToConfirm', { n: requests.length }));
+    if (typed === null || typed.trim() !== String(requests.length)) return;
     setIsClearing(true);
-    await supabase.from('vacation_requests').delete().eq('status', 'completed');
+    const { error } = await supabase.rpc('hr_clear_vacation_requests', { p_status: 'completed' });
     setIsClearing(false);
+    if (error) return alert(t('common.errorWith', { msg: error.message }));
     fetchEnded();
   };
 
   const formatDate = (dateString: string | null | undefined) => {
     if (!dateString) return t('common.notRecorded');
-    return new Date(dateString).toLocaleString('ar-LY', {
+    return new Date(dateString).toLocaleString(lang === 'ar' ? 'ar-LY' : 'en-GB', {
       year: 'numeric', month: 'long', day: 'numeric',
       hour: '2-digit', minute: '2-digit'
     });
