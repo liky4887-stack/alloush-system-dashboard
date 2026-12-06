@@ -223,7 +223,7 @@ grant execute on function public.hr_approve_vacation(uuid, text, text, boolean, 
 --    "request add employee" picker (table itself stays rig-scoped)
 -- ----------------------------------------------------------------
 create or replace function public.supervisor_search_employees(p_query text)
-returns table (id uuid, name text, employee_number text, position text, nationality text, rig text)
+returns table (id uuid, name text, employee_number text, "position" text, nationality text, rig text)
 language plpgsql security definer set search_path = public as $$
 begin
   if not (select public.is_any_supervisor()) and not (select public.is_hr()) then
