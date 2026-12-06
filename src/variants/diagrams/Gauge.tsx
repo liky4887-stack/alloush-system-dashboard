@@ -1,3 +1,9 @@
+/*
+ * Chart code ported from "Corbel - Sales Analytics Dashboard" by Code and Chill.
+ * Source: https://21st.dev/@codeandchill/components/corbel-sales-dashboard (MIT).
+ * Adapted to this app's real HR data and palette. See /NOTICE. The paid full
+ * Corbel template is separate and not used.
+ */
 import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform } from 'motion/react';

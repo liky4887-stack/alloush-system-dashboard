@@ -1,4 +1,10 @@
 /* eslint-disable react-refresh/only-export-components -- shared helpers next to components */
+/*
+ * Chart code ported from "Corbel - Sales Analytics Dashboard" by Code and Chill.
+ * Source: https://21st.dev/@codeandchill/components/corbel-sales-dashboard (MIT).
+ * Adapted to this app's real HR data and palette. See /NOTICE. The paid full
+ * Corbel template is separate and not used.
+ */
 import { useEffect, useRef, useState, type ReactNode, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
 import { ArrowUp, Info } from 'lucide-react';
