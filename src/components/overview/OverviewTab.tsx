@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom';
 import { Employee, Tab } from '@/types';
 import { Users, AlertTriangle, Clock, Search, X, Loader2, PlaneTakeoff, HeartPulse } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { watchTables } from '@/lib/realtimeHub';
 import { NATIONALITIES } from '@/lib/constants';
 import { ALL_RIGS, normalizeRig } from '@/lib/rigs';
 import { weeklyExpiryBuckets } from '@/lib/stats';
@@ -41,12 +42,7 @@ export default function OverviewTab({ employees, onRigClick, onNavigate, isHr, o
     };
     fetchStats();
 
-    const channel = supabase.channel('realtime-dashboard')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'employees' }, fetchStats)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'vacation_requests' }, fetchStats)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'health_cert_requests' }, fetchStats)
-      .subscribe();
-    return () => { supabase.removeChannel(channel); };
+    return watchTables(['employees', 'vacation_requests', 'health_cert_requests'], fetchStats);
   }, []);
   
   const [editingEmployee, setEditingEmployee] = useState<Employee | null>(null);

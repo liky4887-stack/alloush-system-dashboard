@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { supabase } from '@/lib/supabase';
+import { watchTables } from '@/lib/realtimeHub';
 import { CrewChangeRow, Employee } from '@/types';
 import { useLang } from '@/i18n';
 import { Loader2, PlaneLanding, PlaneTakeoff, CalendarDays, Edit2, Plus, X } from 'lucide-react';
@@ -42,12 +43,7 @@ export default function CrewChangeTab({ isHr, userRig, employees, onRefresh }: P
 
   useEffect(() => {
     fetchCrewChange();
-    const channel = supabase.channel('realtime-crew-change')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'vacation_requests' }, () => {
-        fetchCrewChange();
-      })
-      .subscribe();
-    return () => { supabase.removeChannel(channel); };
+    return watchTables(['vacation_requests'], fetchCrewChange);
   }, [fetchCrewChange]);
 
   const handleSignOff = async (id: string) => {

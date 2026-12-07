@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
+import { watchTables } from '@/lib/realtimeHub';
 import { VacationRequest } from '@/types';
 import { useLang } from '@/i18n';
 import { CalendarCheck, User, Clock, MapPin, Briefcase, Trash2, Loader2 } from 'lucide-react';
@@ -25,15 +26,7 @@ export default function EndedVacationsTab() {
   useEffect(() => {
     fetchEnded();
 
-    const channel = supabase.channel('realtime-ended-vacations')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'vacation_requests' }, () => {
-        fetchEnded();
-      })
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    return watchTables(['vacation_requests'], fetchEnded);
   }, [fetchEnded]);
 
   const handleClearAll = async () => {

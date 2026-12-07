@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, useRef } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { Session } from '@supabase/supabase-js';
 import TabBar from '@/components/TabBar';
@@ -22,6 +22,8 @@ import LuminaBackdrop from '@/variants/LuminaBackdrop';
 import { VARIANT } from '@/variants/variant';
 import { toast } from '@/variants/toast';
 import { normalizeRig } from '@/lib/rigs';
+import { watchTables } from '@/lib/realtimeHub';
+import { createSingleFlight } from '@/lib/loadGuard';
 import { useLang, StringKey } from '@/i18n';
 
 const TAB_TITLE_KEYS: Record<Tab, StringKey> = {
@@ -36,6 +38,8 @@ const TAB_TITLE_KEYS: Record<Tab, StringKey> = {
   'ended-docs': 'tab.endedDocs',
 };
 
+const employeeLoad = createSingleFlight<void>();
+
 export default function App() {
   const { t } = useLang();
   const [activeTab, setActiveTab] = useState<Tab>('overview');
@@ -44,9 +48,8 @@ export default function App() {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [loading, setLoading] = useState(true);
   const [targetRig, setTargetRig] = useState<string | null>(null);
-  const fetchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const fetchData = useCallback(async (role: string, rig: string | null) => {
+  const loadEmployees = useCallback(async (role: string, rig: string | null) => {
     // NOTE: do not setLoading(true) here. Refetches (realtime, after-save)
     // must not unmount the UI; only the initial load shows the loader.
     let allEmployees: Employee[] = [];
@@ -67,6 +70,9 @@ export default function App() {
     setEmployees(allEmployees);
     setLoading(false);
   }, []);
+
+  // Concurrent refreshes (realtime burst + after-save) share one request.
+  const fetchData = useCallback((role: string, rig: string | null) => employeeLoad(`${role}:${rig ?? ''}`, () => loadEmployees(role, rig)), [loadEmployees]);
 
   const fetchProfile = useCallback(async (userId: string) => {
     setLoading(true);
@@ -96,16 +102,7 @@ export default function App() {
 
   useEffect(() => {
     if (!isSupabaseConfigured || !profile) return;
-    const channel = supabase.channel('realtime-global')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'employees' }, () => {
-        if (fetchTimeoutRef.current) clearTimeout(fetchTimeoutRef.current);
-        fetchTimeoutRef.current = setTimeout(() => { fetchData(profile.role, profile.rig); }, 1000);
-      })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'vacation_requests' }, () => {
-        if (fetchTimeoutRef.current) clearTimeout(fetchTimeoutRef.current);
-        fetchTimeoutRef.current = setTimeout(() => { fetchData(profile.role, profile.rig); }, 1000);
-      }).subscribe();
-    return () => { supabase.removeChannel(channel); if (fetchTimeoutRef.current) clearTimeout(fetchTimeoutRef.current); };
+    return watchTables(['employees', 'vacation_requests'], () => { fetchData(profile.role, profile.rig); }, { waitMs: 1000 });
   }, [profile, fetchData]);
 
 
