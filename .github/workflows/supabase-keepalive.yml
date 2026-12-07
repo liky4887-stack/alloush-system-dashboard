@@ -1,18 +1,31 @@
 name: Supabase Keep-Alive
 
+# Free-plan projects are paused after a week of low database activity
+# (https://supabase.com/docs/guides/platform/free-project-pausing).
+# Real use of the dashboard already counts; this is a daily safety net for quiet weeks.
+# It fails loudly (red run, GitHub emails the owner) if the database does not answer,
+# instead of silently printing a status code.
+
 on:
   schedule:
-    # Runs every 3 days at 06:00 UTC
-    - cron: '0 6 */3 * *'
+    - cron: '17 6 * * *'
   workflow_dispatch:
 
 jobs:
   ping-supabase:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Database
+      - name: Ping Database (read one row from public.keepalive, 3 tries)
         run: |
-          curl -s -o /dev/null -w "%{http_code}" \
-          -X GET "https://xwflqqmujxphsvclybzx.supabase.co/rest/v1/keepalive?select=*&limit=1" \
-          -H "apikey: sb_publishable_ZbefuIXg5h8Wz7QQxkIP9Q_-5QmdHRB" \
-          -H "Authorization: Bearer sb_publishable_ZbefuIXg5h8Wz7QQxkIP9Q_-5QmdHRB"
+          set -u
+          url="https://xwflqqmujxphsvclybzx.supabase.co/rest/v1/keepalive?select=id&limit=1"
+          key="sb_publishable_ZbefuIXg5h8Wz7QQxkIP9Q_-5QmdHRB"
+          for i in 1 2 3; do
+            body=$(curl -sS --max-time 20 -w '\n%{http_code}' "$url" -H "apikey: $key" -H "Authorization: Bearer $key") || body=$'\n000'
+            code=${body##*$'\n'}
+            echo "attempt $i: HTTP $code"
+            if [ "$code" = "200" ]; then exit 0; fi
+            sleep $((i * 20))
+          done
+          echo "Supabase did not answer 200. The project may be paused or down." >&2
+          exit 1
