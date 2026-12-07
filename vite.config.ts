@@ -16,11 +16,14 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          react: ['react', 'react-dom'],
-          supabase: ['@supabase/supabase-js'],
-          viz: ['gsap', '@gsap/react', '@tsparticles/engine', '@tsparticles/react', '@tsparticles/slim', 'motion'],
-          icons: ['lucide-react'],
+        // Function form so React's jsx-runtime stays in the react chunk. The object form put it
+        // in the heavy viz chunk and forced every visitor to download gsap/motion/particles first. The heavy libs now split out naturally with the lazy tabs.
+        manualChunks(id: string) {
+          if (!id.includes('node_modules')) return undefined;
+          if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react';
+          if (id.includes('@supabase')) return 'supabase';
+          if (id.includes('lucide-react')) return 'icons';
+          return undefined;
         },
       },
     },

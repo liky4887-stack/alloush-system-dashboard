@@ -1,21 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { Session } from '@supabase/supabase-js';
 import TabBar from '@/components/TabBar';
-import OverviewTab from '@/components/overview/OverviewTab';
-import EmployeesTab from '@/components/employees/EmployeesTab';
-import VacationsTab from '@/components/vacations/VacationsTab';
-import EndedVacationsTab from '@/components/vacations/EndedVacationsTab';
-import EmployeeRequestsTab from '@/components/emp-requests/EmployeeRequestsTab';
-import ExpiringDocsTab from '@/components/documents/ExpiringDocsTab';
-import EndedDocsTab from '@/components/documents/EndedDocsTab';
 import SignIn1 from '@/components/ui/modern-stunning-sign-in';
 import { GlassReveal21st } from '@/components/ui/liquid-glass-logo-reveal';
 import { glassStyles } from '@/components/ui/adjustable-glass-dashboard';
 import { LogOut } from 'lucide-react';
 import { Tab, Employee } from '@/types';
-import CrewChangeTab from '@/components/crew/CrewChangeTab';
-import TimesheetTab from '@/components/crew/TimesheetTab';
 import LanguageToggle from '@/components/LanguageToggle';
 import VariantLayout from '@/variants/VariantLayout';
 import LuminaBackdrop from '@/variants/LuminaBackdrop';
@@ -38,6 +29,17 @@ const TAB_TITLE_KEYS: Record<Tab, StringKey> = {
   'expiring-docs': 'tab.expiringDocs',
   'ended-docs': 'tab.endedDocs',
 };
+
+// Each tab is its own chunk, loaded when first opened (smaller first download).
+const OverviewTab = lazy(() => import('@/components/overview/OverviewTab'));
+const EmployeesTab = lazy(() => import('@/components/employees/EmployeesTab'));
+const VacationsTab = lazy(() => import('@/components/vacations/VacationsTab'));
+const EndedVacationsTab = lazy(() => import('@/components/vacations/EndedVacationsTab'));
+const EmployeeRequestsTab = lazy(() => import('@/components/emp-requests/EmployeeRequestsTab'));
+const ExpiringDocsTab = lazy(() => import('@/components/documents/ExpiringDocsTab'));
+const EndedDocsTab = lazy(() => import('@/components/documents/EndedDocsTab'));
+const CrewChangeTab = lazy(() => import('@/components/crew/CrewChangeTab'));
+const TimesheetTab = lazy(() => import('@/components/crew/TimesheetTab'));
 
 const employeeLoad = createSingleFlight<void>();
 
@@ -145,7 +147,7 @@ export default function App() {
   };
 
   const viewsEl = (
-    <>
+    <Suspense fallback={<div className="py-12 text-center text-sm opacity-70" role="status">…</div>}>
               {degraded && (<div role="status" className="mb-4 rounded-lg border border-[#d4b896]/40 bg-[#d4b896]/10 px-4 py-2 text-sm text-[#f4f0ea]">{t('app.degraded')}</div>)}
               {activeTab === 'overview' && isHr && (<OverviewTab employees={employees} onRigClick={(rig) => { setTargetRig(rig); setActiveTab('employees'); }} onNavigate={handleTabChange} isHr={isHr} onRefresh={refreshAfterAction} />)}
               {activeTab === 'crew-change' && (<CrewChangeTab isHr={isHr} userRig={profile.rig} employees={employees} onRefresh={refreshAfterAction} />)}
@@ -156,7 +158,7 @@ export default function App() {
               {activeTab === 'emp-requests' && (<EmployeeRequestsTab isHr={isHr} userRig={profile.rig} onRefreshEmployees={refreshAfterAction} />)}
               {activeTab === 'expiring-docs' && isHr && (<ExpiringDocsTab employees={employees} onRefresh={refreshAfterAction} />)}
               {activeTab === 'ended-docs' && isHr && (<EndedDocsTab employees={employees} onRefresh={refreshAfterAction} />)}
-    </>
+    </Suspense>
   );
 
   if (VARIANT && VARIANT !== 'o') {
