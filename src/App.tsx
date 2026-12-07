@@ -23,7 +23,8 @@ import { VARIANT } from '@/variants/variant';
 import { toast } from '@/variants/toast';
 import { normalizeRig } from '@/lib/rigs';
 import { watchTables } from '@/lib/realtimeHub';
-import { createSingleFlight } from '@/lib/loadGuard';
+import { createSingleFlight, withBackoff } from '@/lib/loadGuard';
+import { EMPLOYEE_COLUMNS } from '@/lib/columns';
 import { useLang, StringKey } from '@/i18n';
 
 const TAB_TITLE_KEYS: Record<Tab, StringKey> = {
@@ -47,27 +48,37 @@ export default function App() {
   const [profile, setProfile] = useState<{ role: string; rig: string | null } | null>(null);
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [loading, setLoading] = useState(true);
+  const [degraded, setDegraded] = useState(false);
   const [targetRig, setTargetRig] = useState<string | null>(null);
 
   const loadEmployees = useCallback(async (role: string, rig: string | null) => {
     // NOTE: do not setLoading(true) here. Refetches (realtime, after-save)
     // must not unmount the UI; only the initial load shows the loader.
-    let allEmployees: Employee[] = [];
-    let from = 0;
-    const limit = 1000;
-    let hasMore = true;
-    while (hasMore) {
-      let empQuery = supabase.from('employees').select('*').order('employee_number', { ascending: true }).range(from, from + limit - 1);
-      if (role === 'SUPERVISOR' && rig) empQuery = empQuery.eq('rig', rig);
-      const { data, error } = await empQuery;
-      if (error) { console.error(error); break; }
-      if (data && data.length > 0) {
-        allEmployees = [...allEmployees, ...data];
-        if (data.length < limit) hasMore = false;
-        else from += limit;
-      } else { hasMore = false; }
+    try {
+      // Retries with exponential backoff + jitter. A failed refresh keeps the last
+      // good list on screen (instead of replacing it with a partial one).
+      const allEmployees = await withBackoff(async () => {
+        const rows: Employee[] = [];
+        let from = 0;
+        const limit = 1000;
+        for (;;) {
+          let empQuery = supabase.from('employees').select(EMPLOYEE_COLUMNS).order('employee_number', { ascending: true }).range(from, from + limit - 1);
+          if (role === 'SUPERVISOR' && rig) empQuery = empQuery.eq('rig', rig);
+          const { data, error } = await empQuery;
+          if (error) throw error;
+          if (!data || data.length === 0) break;
+          rows.push(...(data as unknown as Employee[]));
+          if (data.length < limit) break;
+          from += limit;
+        }
+        return rows;
+      }, { retries: 3 });
+      setEmployees(allEmployees);
+      setDegraded(false);
+    } catch (e) {
+      console.error(e);
+      setDegraded(true);
     }
-    setEmployees(allEmployees);
     setLoading(false);
   }, []);
 
@@ -135,6 +146,7 @@ export default function App() {
 
   const viewsEl = (
     <>
+              {degraded && (<div role="status" className="mb-4 rounded-lg border border-[#d4b896]/40 bg-[#d4b896]/10 px-4 py-2 text-sm text-[#f4f0ea]">{t('app.degraded')}</div>)}
               {activeTab === 'overview' && isHr && (<OverviewTab employees={employees} onRigClick={(rig) => { setTargetRig(rig); setActiveTab('employees'); }} onNavigate={handleTabChange} isHr={isHr} onRefresh={refreshAfterAction} />)}
               {activeTab === 'crew-change' && (<CrewChangeTab isHr={isHr} userRig={profile.rig} employees={employees} onRefresh={refreshAfterAction} />)}
               {activeTab === 'employees' && (<EmployeesTab employees={employees} onRefresh={refreshAfterAction} isHr={isHr} userRig={profile.rig} initialRig={targetRig} />)}
