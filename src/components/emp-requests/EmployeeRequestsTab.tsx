@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { supabase } from '@/lib/supabase';
+import { watchTables } from '@/lib/realtimeHub';
 import { EmployeeRequest, HealthCertRequest } from '@/types';
 import { Loader2, CheckCircle2, XCircle, Clock, Check, X, UserPlus, Trash2, HeartPulse } from 'lucide-react';
 import { NATIONALITIES } from '@/lib/constants';
@@ -43,14 +44,7 @@ export default function EmployeeRequestsTab({ isHr, userRig, onRefreshEmployees 
   }, [fetchRequests]);
 
   useEffect(() => {
-    const channel = supabase.channel('realtime-all-requests')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'employee_requests' }, fetchRequests)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'health_cert_requests' }, fetchRequests)
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    return watchTables(['employee_requests', 'health_cert_requests'], fetchRequests);
   }, [fetchRequests]);
 
   const handleApproveEmp = async (req: EmployeeRequest) => {

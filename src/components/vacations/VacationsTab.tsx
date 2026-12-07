@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { supabase } from '@/lib/supabase';
+import { watchTables } from '@/lib/realtimeHub';
 import { VacationRequest, TravelMode } from '@/types';
 import { LIBYA_DESTINATIONS, INTERNATIONAL_DESTINATIONS } from '@/lib/constants';
 import { useLang } from '@/i18n';
@@ -37,15 +38,7 @@ export default function VacationsTab({ isHr, userRig }: { isHr: boolean, userRig
   }, [fetchRequests]);
 
   useEffect(() => {
-    const channel = supabase.channel('realtime-vacations')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'vacation_requests' }, () => {
-        fetchRequests();
-      })
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    return watchTables(['vacation_requests'], fetchRequests);
   }, [fetchRequests]);
 
   const handleDeny = async (id: string) => {

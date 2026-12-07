@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
+import { watchTables } from '@/lib/realtimeHub';
 import { TimesheetRow } from '@/types';
 import { useLang } from '@/i18n';
 import { Loader2, Search, Clock, User } from 'lucide-react';
@@ -29,12 +30,7 @@ export default function TimesheetTab({ isHr, userRig }: Props) {
 
   useEffect(() => {
     fetchTimesheet();
-    const channel = supabase.channel('realtime-timesheet')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'vacation_requests' }, () => {
-        fetchTimesheet();
-      })
-      .subscribe();
-    return () => { supabase.removeChannel(channel); };
+    return watchTables(['vacation_requests'], fetchTimesheet);
   }, [fetchTimesheet]);
 
   const filtered = rows.filter(r => 
