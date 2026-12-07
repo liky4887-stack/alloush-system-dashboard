@@ -8,6 +8,24 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // After a new deploy, a browser that cached the old index.html asks for script files that
+      // no longer exist. Reload once (revalidates index.html) instead of showing a blank page.
+      window.addEventListener('error', function (e) {
+        var t = e.target;
+        if (t && t.tagName === 'SCRIPT' && t.src && t.src.indexOf('/assets/') !== -1) {
+          try {
+            if (sessionStorage.getItem('he-reloaded')) return;
+            sessionStorage.setItem('he-reloaded', '1');
+          } catch (err) { return; }
+          location.reload();
+        }
+      }, true);
+      window.addEventListener('vite:preloadError', function () {
+        try { if (sessionStorage.getItem('he-reloaded')) return; sessionStorage.setItem('he-reloaded', '1'); } catch (err) { return; }
+        location.reload();
+      });
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
