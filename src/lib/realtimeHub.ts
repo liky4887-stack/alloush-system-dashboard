@@ -41,7 +41,17 @@ export function watchTables(
   onChange: () => void,
   opts: { waitMs?: number; maxWaitMs?: number; jitterMs?: number } = {},
 ): () => void {
-  const run = createCoalescer(onChange, {
+  // A tab in the background does not refetch; it marks itself stale and refreshes once when shown again.
+  let stale = false;
+  const guarded = () => {
+    if (typeof document !== 'undefined' && document.hidden) { stale = true; return; }
+    onChange();
+  };
+  const onVisible = () => {
+    if (stale && !document.hidden) { stale = false; onChange(); }
+  };
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisible);
+  const run = createCoalescer(guarded, {
     waitMs: opts.waitMs ?? 800,
     maxWaitMs: opts.maxWaitMs ?? 5000,
     jitterMs: opts.jitterMs ?? 700,
@@ -54,6 +64,7 @@ export function watchTables(
   ensureChannel();
   return () => {
     run.cancel();
+    if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisible);
     for (const t of tables) listeners.get(t)?.delete(run);
     refs -= 1;
     releaseChannel();
