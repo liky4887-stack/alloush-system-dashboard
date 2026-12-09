@@ -18,6 +18,7 @@ interface Props {
 export default function EmployeesTab({ employees, onRefresh, isHr, userRig, initialRig }: Props) {
   const { t } = useLang();
   const [search, setSearch] = useState('');
+  const [sortBy, setSortBy] = useState<'name' | 'position' | 'number'>('name');
   const [expandedRigs, setExpandedRigs] = useState<string[]>(userRig ? [userRig] : []);
   const [showContact, setShowContact] = useState(false);
   const [activeVacations, setActiveVacations] = useState<string[]>([]);
@@ -80,7 +81,13 @@ export default function EmployeesTab({ employees, onRefresh, isHr, userRig, init
 
   const filtered = employees.filter(e => e.name.includes(search) || e.employee_number.includes(search) || (e.position && e.position.toLowerCase().includes(search.toLowerCase())));
 
-  const grouped = filtered.reduce((acc, emp) => {
+  const sorted = [...filtered].sort((a, b) => {
+    if (sortBy === 'position') return (a.position || '').localeCompare(b.position || '', 'ar') || a.name.localeCompare(b.name, 'ar');
+    if (sortBy === 'number') return a.employee_number.localeCompare(b.employee_number, undefined, { numeric: true });
+    return a.name.localeCompare(b.name, 'ar');
+  });
+
+  const grouped = sorted.reduce((acc, emp) => {
     const rig = normalizeRig(emp.rig);
     if (!acc[rig]) acc[rig] = [];
     acc[rig].push(emp);
@@ -389,6 +396,15 @@ export default function EmployeesTab({ employees, onRefresh, isHr, userRig, init
         </div>
 
         <div className="flex items-center gap-4 w-full md:w-auto flex-wrap">
+          <label className="flex items-center gap-2 text-sm text-[#f4f0ea]">
+            {t('emp.sortLabel')}
+            <select value={sortBy} onChange={e => setSortBy(e.target.value as 'name' | 'position' | 'number')} className="bg-[#3a332d] border border-[#524a43] rounded-lg py-1.5 px-2 text-[#f4f0ea] text-sm focus:outline-none focus:border-[#d4b896]">
+              <option value="name">{t('emp.sortName')}</option>
+              <option value="position">{t('emp.sortPosition')}</option>
+              <option value="number">{t('emp.sortNumber')}</option>
+            </select>
+          </label>
+
           <label className="flex items-center gap-2 cursor-pointer text-sm text-[#f4f0ea]">
             <input type="checkbox" checked={showContact} onChange={e => setShowContact(e.target.checked)} className="rounded border-[#524a43] bg-[#3a332d] text-[#d4b896] focus:ring-[#d4b896]" />
             {t('emp.showPhones')}
