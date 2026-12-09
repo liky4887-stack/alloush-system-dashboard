@@ -5,11 +5,11 @@ import { watchTables } from '@/lib/realtimeHub';
 import { VacationRequest, TravelMode } from '@/types';
 import { LIBYA_DESTINATIONS, INTERNATIONAL_DESTINATIONS } from '@/lib/constants';
 import { useLang } from '@/i18n';
-import { Loader2, CheckCircle2, XCircle, Clock, MapPin, Plane, Hotel, X, Trash2 } from 'lucide-react';
+import { Loader2, CheckCircle2, XCircle, Clock, MapPin, Plane, Hotel, X, Trash2, Ban, Undo2 } from 'lucide-react';
 
 export default function VacationsTab({ isHr, userRig }: { isHr: boolean, userRig: string | null }) {
   const { t, destLabel } = useLang();
-  const [tab, setTab] = useState<'pending' | 'approved' | 'denied'>('pending');
+  const [tab, setTab] = useState<'pending' | 'approved' | 'denied' | 'cancelled'>('pending');
   const [requests, setRequests] = useState<VacationRequest[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -56,6 +56,26 @@ export default function VacationsTab({ isHr, userRig }: { isHr: boolean, userRig
       status: 'completed',
       end_date: new Date().toISOString()
     }).eq('id', id);
+    setActionLoading(null);
+    if (error) return alert(t('common.errorWith', { msg: error.message }));
+    fetchRequests();
+  };
+
+  // Cancel an approved vacation (flight cancelled / employee not travelling).
+  // Status change only; reversible via handleRestoreVacation. Nothing is deleted.
+  const handleCancelVacation = async (id: string) => {
+    if (!window.confirm(t('vac.confirmCancel'))) return;
+    setActionLoading(id);
+    const { error } = await supabase.from('vacation_requests').update({ status: 'cancelled' }).eq('id', id);
+    setActionLoading(null);
+    if (error) return alert(t('common.errorWith', { msg: error.message }));
+    fetchRequests();
+  };
+
+  const handleRestoreVacation = async (id: string) => {
+    if (!window.confirm(t('vac.confirmRestore'))) return;
+    setActionLoading(id);
+    const { error } = await supabase.from('vacation_requests').update({ status: 'approved' }).eq('id', id);
     setActionLoading(null);
     if (error) return alert(t('common.errorWith', { msg: error.message }));
     fetchRequests();
@@ -116,12 +136,13 @@ export default function VacationsTab({ isHr, userRig }: { isHr: boolean, userRig
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-[#524a43] pb-2 gap-4">
         <div className="flex gap-2 overflow-x-auto">
-          {(['pending', 'approved', 'denied'] as const).map((st) => (
+          {(['pending', 'approved', 'denied', 'cancelled'] as const).map((st) => (
             <button key={st} onClick={() => setTab(st)} className={`px-4 py-2 rounded-lg font-medium text-sm transition-colors whitespace-nowrap flex items-center gap-2 ${tab === st ? 'bg-[#d4b896] text-[#2a241f] shadow-md' : 'text-[#a8a19b] hover:bg-[#3a332d] hover:text-[#f4f0ea]'}`}>
               {st === 'pending' && <Clock size={16} />}
               {st === 'approved' && <CheckCircle2 size={16} />}
               {st === 'denied' && <XCircle size={16} />}
-              {st === 'pending' ? t('common.pending') : st === 'approved' ? t('common.approvedF') : t('common.rejectedF')}
+              {st === 'cancelled' && <Ban size={16} />}
+              {st === 'pending' ? t('common.pending') : st === 'approved' ? t('common.approvedF') : st === 'denied' ? t('common.rejectedF') : t('common.cancelledF')}
             </button>
           ))}
         </div>
@@ -146,9 +167,9 @@ export default function VacationsTab({ isHr, userRig }: { isHr: boolean, userRig
                   <div className="font-bold text-[#f4f0ea] text-lg">{req.employee_name}</div>
                   <div className="text-[#a8a19b] text-sm font-mono mt-1">{req.employee_number} • {req.rig}</div>
                 </div>
-                <div className={`px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 border ${req.status === 'pending' ? 'bg-amber-900/20 text-amber-500 border-amber-900/30' : req.status === 'approved' ? 'bg-emerald-900/20 text-emerald-400 border-emerald-900/30' : 'bg-red-900/20 text-red-400 border-red-900/30'}`}>
-                  {req.status === 'pending' ? <Clock size={14}/> : req.status === 'approved' ? <CheckCircle2 size={14}/> : <XCircle size={14}/>}
-                  {req.status === 'pending' ? t('common.pending') : req.status === 'approved' ? t('common.approvedF') : t('common.rejectedF')}
+                <div className={`px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 border ${req.status === 'pending' ? 'bg-amber-900/20 text-amber-500 border-amber-900/30' : req.status === 'approved' ? 'bg-emerald-900/20 text-emerald-400 border-emerald-900/30' : req.status === 'cancelled' ? 'bg-gray-700/30 text-gray-300 border-gray-600/40' : 'bg-red-900/20 text-red-400 border-red-900/30'}`}>
+                  {req.status === 'pending' ? <Clock size={14}/> : req.status === 'approved' ? <CheckCircle2 size={14}/> : req.status === 'cancelled' ? <Ban size={14}/> : <XCircle size={14}/>}
+                  {req.status === 'pending' ? t('common.pending') : req.status === 'approved' ? t('common.approvedF') : req.status === 'cancelled' ? t('common.cancelledF') : t('common.rejectedF')}
                 </div>
               </div>
 
@@ -176,6 +197,17 @@ export default function VacationsTab({ isHr, userRig }: { isHr: boolean, userRig
                 <div className="flex flex-wrap gap-2 mt-4 border-t border-[#524a43] pt-4">
                   <button onClick={() => handleStopVacation(req.id)} disabled={actionLoading === req.id} className="bg-red-900/30 hover:bg-red-900/50 text-red-400 border border-red-900/50 px-4 py-2 rounded-lg text-sm font-bold transition-colors flex items-center gap-2 disabled:opacity-50">
                     {actionLoading === req.id ? <Loader2 size={16} className="animate-spin" /> : <XCircle size={16} />} {t('vac.endVacation')}
+                  </button>
+                  <button onClick={() => handleCancelVacation(req.id)} disabled={actionLoading === req.id} className="bg-gray-700/30 hover:bg-gray-700/50 text-gray-300 border border-gray-600/40 px-4 py-2 rounded-lg text-sm font-bold transition-colors flex items-center gap-2 disabled:opacity-50">
+                    {actionLoading === req.id ? <Loader2 size={16} className="animate-spin" /> : <Ban size={16} />} {t('vac.cancelVacation')}
+                  </button>
+                </div>
+              )}
+
+              {isHr && req.status === 'cancelled' && (
+                <div className="flex flex-wrap gap-2 mt-4 border-t border-[#524a43] pt-4">
+                  <button onClick={() => handleRestoreVacation(req.id)} disabled={actionLoading === req.id} className="bg-emerald-900/30 hover:bg-emerald-900/50 text-emerald-400 border border-emerald-900/50 px-4 py-2 rounded-lg text-sm font-bold transition-colors flex items-center gap-2 disabled:opacity-50">
+                    {actionLoading === req.id ? <Loader2 size={16} className="animate-spin" /> : <Undo2 size={16} />} {t('vac.restoreToApproved')}
                   </button>
                 </div>
               )}
