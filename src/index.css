@@ -44,7 +44,10 @@
 
 @layer base {
   :root {
-    --background: #2a241f;
+    /* Pre-JS first paint: navy (hybrid C --v-bg), not the old brown #2a241f.
+       Once App.tsx sets data-variant/data-brand, variants.css re-scopes
+       --background to var(--v-bg) anyway; this only covers the pre-JS flash. */
+    --background: #0e1a26;
     --foreground: #f4f0ea;
     --card: rgba(58, 51, 45, 0.6);
     --card-foreground: #f4f0ea;
