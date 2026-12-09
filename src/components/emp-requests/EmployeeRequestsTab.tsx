@@ -64,12 +64,16 @@ export default function EmployeeRequestsTab({ isHr, userRig, onRefreshEmployees 
       if (statusError) { alert(t('common.errorWith', { msg: statusError.message })); setActionLoading(null); return; }
     } else {
       // Atomic server-side: validates duplicate numbers and flips the status
-      // in the same transaction.
-      const { error: approveError } = await supabase.rpc('hr_approve_employee_request', { p_request_id: req.id });
+      // in the same transaction. If the same person was already added
+      // directly, the server closes the request without a duplicate.
+      const { data: approveData, error: approveError } = await supabase.rpc('hr_approve_employee_request', { p_request_id: req.id });
       if (approveError) {
-        alert(approveError.code === '23505' ? t('emp.numberUsed') : t('common.errorWith', { msg: approveError.message }));
+        alert(approveError.code === '23505' ? t('emp.numberUsedDetail', { msg: approveError.message }) : t('common.errorWith', { msg: approveError.message }));
         setActionLoading(null);
         return;
+      }
+      if ((approveData as { outcome?: string } | null)?.outcome === 'already_present') {
+        alert(t('er.alreadyPresentClosed'));
       }
     }
 
