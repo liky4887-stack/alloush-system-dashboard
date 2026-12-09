@@ -20,3 +20,21 @@ jobs:
       - run: npm run typecheck
       - run: npm run test
       - run: npm run build
+
+  # Mirrors the Wasmer build on the MINIMUM Node version Vite 7 supports
+  # (see package.json engines), so a dependency bump that would break the
+  # deploy build fails here first, not on Wasmer ("not compatible").
+  build-floor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20.19.0
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: dist looks deployable
+        run: |
+          test -f dist/index.html
+          ls dist/assets/index-*.js
