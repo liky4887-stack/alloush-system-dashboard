@@ -41,6 +41,21 @@ const EndedDocsTab = lazy(() => import('@/components/documents/EndedDocsTab'));
 const CrewChangeTab = lazy(() => import('@/components/crew/CrewChangeTab'));
 const TimesheetTab = lazy(() => import('@/components/crew/TimesheetTab'));
 
+// Last good employee list per role+rig, kept on this device so reopening the
+// app shows data instantly; the fresh fetch always replaces it.
+const cacheKey = (role: string, rig: string | null) => `he-emp-cache:${role}:${rig ?? ''}`;
+const readCache = (role: string, rig: string | null): Employee[] | null => {
+  try {
+    const raw = localStorage.getItem(cacheKey(role, rig));
+    if (!raw) return null;
+    const rows = JSON.parse(raw)?.rows;
+    return Array.isArray(rows) && rows.length > 0 ? rows : null;
+  } catch { return null; }
+};
+const writeCache = (role: string, rig: string | null, rows: Employee[]) => {
+  try { localStorage.setItem(cacheKey(role, rig), JSON.stringify({ at: Date.now(), rows })); } catch { /* quota or privacy mode: skip */ }
+};
+
 const employeeLoad = createSingleFlight<void>();
 
 export default function App() {
@@ -76,6 +91,7 @@ export default function App() {
         return rows;
       }, { retries: 3 });
       setEmployees(allEmployees);
+      writeCache(role, rig, allEmployees);
       setDegraded(false);
     } catch (e) {
       console.error(e);
@@ -92,6 +108,8 @@ export default function App() {
     const { data } = await supabase.from('user_profiles').select('*').eq('id', userId).single();
     if (data) {
       setProfile(data);
+      const cached = readCache(data.role, data.rig);
+      if (cached) { setEmployees(cached); setLoading(false); }
       if (data.role === 'SUPERVISOR') setActiveTab('vacations');
       fetchData(data.role, data.rig);
     } else {
@@ -120,7 +138,10 @@ export default function App() {
 
 
 
-  const handleSignOut = async () => { await supabase.auth.signOut(); };
+  const handleSignOut = async () => {
+    try { Object.keys(localStorage).filter(k => k.startsWith('he-emp-cache:')).forEach(k => localStorage.removeItem(k)); } catch { /* ignore */ }
+    await supabase.auth.signOut();
+  };
   const handleTabChange = (tab: Tab) => {
     setActiveTab(tab);
     if (tab !== 'employees') setTargetRig(null);
@@ -136,7 +157,12 @@ export default function App() {
   }
 
   if (!session) return <SignIn1 />;
-  if (loading || !profile) return <div className="min-h-screen bg-background flex justify-center items-center"><GlassReveal21st className="h-[80vh] w-full max-w-lg" background="#2a241f" logoColor="#f4f0ea" look="dark" /></div>;
+  if (loading || !profile) {
+    // Splash panel takes the current page background so no odd-colored square
+    // shows around the logo while data loads (owner request 2026-12-09).
+    const splashBg = (typeof document !== 'undefined' && getComputedStyle(document.documentElement).getPropertyValue('--v-bg').trim()) || '#0e1a26';
+    return <div className="min-h-screen bg-background flex justify-center items-center"><GlassReveal21st className="h-[80vh] w-full max-w-lg" background={splashBg} logoColor="#f4f0ea" look="dark" /></div>;
+  }
 
   const isHr = profile.role === 'HR';
   // Called by tabs right after a successful save/approve; shows a quiet confirmation in the hybrid look.

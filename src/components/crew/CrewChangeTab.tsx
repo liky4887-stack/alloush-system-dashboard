@@ -4,7 +4,7 @@ import { supabase } from '@/lib/supabase';
 import { watchTables } from '@/lib/realtimeHub';
 import { CrewChangeRow, Employee } from '@/types';
 import { useLang } from '@/i18n';
-import { Loader2, PlaneLanding, PlaneTakeoff, CalendarDays, Edit2, Plus, X } from 'lucide-react';
+import { Loader2, PlaneLanding, PlaneTakeoff, CalendarDays, Edit2, Plus, X, CheckSquare } from 'lucide-react';
 
 interface Props {
   isHr: boolean;
@@ -18,6 +18,9 @@ export default function CrewChangeTab({ isHr, userRig, employees, onRefresh }: P
   const [rows, setRows] = useState<CrewChangeRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
+  // HR multi-select: confirm departure/return for several employees at once.
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkLoading, setBulkLoading] = useState(false);
 
   // Modals state
   const [isAdding, setIsAdding] = useState(false);
@@ -117,6 +120,28 @@ export default function CrewChangeTab({ isHr, userRig, employees, onRefresh }: P
 
   const departures = rows.filter(r => r.phase === 'upcoming_departure');
   const returns = rows.filter(r => r.phase === 'on_vacation');
+
+  const toggleSelect = (id: string) => setSelectedIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
+  const toggleGroup = (ids: string[]) => setSelectedIds(prev => ids.every(id => prev.includes(id)) ? prev.filter(x => !ids.includes(x)) : [...new Set([...prev, ...ids])]);
+
+  // Runs the same per-row RPC the single buttons use, once per selected row.
+  // Each row is its own transaction; failures are counted and reported.
+  const handleBulk = async (phase: 'off' | 'on') => {
+    const targets = (phase === 'off' ? departures : returns).filter(r => selectedIds.includes(r.id));
+    if (targets.length === 0) return;
+    if (!window.confirm(t(phase === 'off' ? 'cc.confirmBulkSignOff' : 'cc.confirmBulkSignOn', { n: targets.length }))) return;
+    setBulkLoading(true);
+    let ok = 0, fail = 0, lastErr = '';
+    for (const r of targets) {
+      const { error } = await supabase.rpc(phase === 'off' ? 'hr_sign_off_vacation' : 'hr_sign_on_vacation', { p_request_id: r.id });
+      if (error) { fail++; lastErr = error.message; } else ok++;
+    }
+    setBulkLoading(false);
+    setSelectedIds(prev => prev.filter(id => !targets.some(r => r.id === id)));
+    if (fail > 0) alert(t('cc.bulkResult', { ok, fail }) + ' ' + lastErr);
+    fetchCrewChange();
+    onRefresh();
+  };
   
   const filteredEmployees = search.length >= 2 
     ? employees.filter(e => e.name.includes(search) || e.employee_number.includes(search))
@@ -142,20 +167,41 @@ export default function CrewChangeTab({ isHr, userRig, employees, onRefresh }: P
               <PlaneTakeoff className="text-amber-500" />
               {t('cc.departingTitle')}
             </h2>
-            <span className="bg-amber-900/30 text-amber-400 text-xs font-bold px-3 py-1 rounded-full border border-amber-900/50">{t('common.employeeCount', { n: departures.length })}</span>
+            <div className="flex items-center gap-3">
+              {isHr && departures.length > 0 && (
+                <label className="flex items-center gap-1.5 text-xs text-[#a8a19b] cursor-pointer select-none">
+                  <input type="checkbox" checked={departures.length > 0 && departures.every(r => selectedIds.includes(r.id))} onChange={() => toggleGroup(departures.map(r => r.id))} className="w-4 h-4 rounded border-[#524a43] bg-[#3a332d] accent-[#d4b896]" />
+                  {t('cc.selectAll')}
+                </label>
+              )}
+              <span className="bg-amber-900/30 text-amber-400 text-xs font-bold px-3 py-1 rounded-full border border-amber-900/50">{t('common.employeeCount', { n: departures.length })}</span>
+            </div>
           </div>
+          {isHr && departures.some(r => selectedIds.includes(r.id)) && (
+            <div className="px-4 py-2 bg-amber-900/10 border-b border-[#524a43] flex items-center justify-between">
+              <span className="text-xs font-bold text-amber-400">{t('cc.selectedCount', { n: departures.filter(r => selectedIds.includes(r.id)).length })}</span>
+              <button onClick={() => handleBulk('off')} disabled={bulkLoading} className="bg-amber-600/20 hover:bg-amber-600/40 text-amber-500 border border-amber-600/50 px-3 py-1.5 rounded-lg text-xs font-bold transition-all disabled:opacity-50 flex items-center gap-1.5">
+                {bulkLoading ? <Loader2 className="animate-spin" size={14} /> : <CheckSquare size={14} />} {t('cc.confirmDepartureSelected', { n: departures.filter(r => selectedIds.includes(r.id)).length })}
+              </button>
+            </div>
+          )}
           <div className="p-4 space-y-3 max-h-[600px] overflow-y-auto">
             {departures.length === 0 ? (
               <div className="text-center text-[#a8a19b] py-8">{t('cc.noDepartures')}</div>
             ) : (
               departures.map(req => (
                 <div key={req.id} className="bg-[#2a241f] p-4 rounded-lg border border-[#524a43] flex justify-between items-center">
-                  <div>
-                    <div className="font-bold text-[#f4f0ea]">{req.employee_name}</div>
-                    <div className="text-sm text-[#a8a19b] font-mono">{req.employee_number} • {req.rig}</div>
-                    <div className="text-xs text-amber-400 mt-2 flex items-center gap-1">
-                      <CalendarDays size={14} />
-                      {req.start_date ? `${t('common.departureDate')}: ${req.start_date}` : t('cc.noDateSet')}
+                  <div className="flex items-start gap-3">
+                    {isHr && (
+                      <input type="checkbox" checked={selectedIds.includes(req.id)} onChange={() => toggleSelect(req.id)} className="mt-1 w-4 h-4 rounded border-[#524a43] bg-[#3a332d] accent-[#d4b896] cursor-pointer" aria-label={req.employee_name} />
+                    )}
+                    <div>
+                      <div className="font-bold text-[#f4f0ea]">{req.employee_name}</div>
+                      <div className="text-sm text-[#a8a19b] font-mono">{req.employee_number} • {req.rig}</div>
+                      <div className="text-xs text-amber-400 mt-2 flex items-center gap-1">
+                        <CalendarDays size={14} />
+                        {req.start_date ? `${t('common.departureDate')}: ${req.start_date}` : t('cc.noDateSet')}
+                      </div>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
@@ -183,20 +229,41 @@ export default function CrewChangeTab({ isHr, userRig, employees, onRefresh }: P
               <PlaneLanding className="text-emerald-500" />
               {t('cc.returningTitle')}
             </h2>
-            <span className="bg-emerald-900/30 text-emerald-400 text-xs font-bold px-3 py-1 rounded-full border border-emerald-900/50">{t('common.employeeCount', { n: returns.length })}</span>
+            <div className="flex items-center gap-3">
+              {isHr && returns.length > 0 && (
+                <label className="flex items-center gap-1.5 text-xs text-[#a8a19b] cursor-pointer select-none">
+                  <input type="checkbox" checked={returns.length > 0 && returns.every(r => selectedIds.includes(r.id))} onChange={() => toggleGroup(returns.map(r => r.id))} className="w-4 h-4 rounded border-[#524a43] bg-[#3a332d] accent-[#d4b896]" />
+                  {t('cc.selectAll')}
+                </label>
+              )}
+              <span className="bg-emerald-900/30 text-emerald-400 text-xs font-bold px-3 py-1 rounded-full border border-emerald-900/50">{t('common.employeeCount', { n: returns.length })}</span>
+            </div>
           </div>
+          {isHr && returns.some(r => selectedIds.includes(r.id)) && (
+            <div className="px-4 py-2 bg-emerald-900/10 border-b border-[#524a43] flex items-center justify-between">
+              <span className="text-xs font-bold text-emerald-400">{t('cc.selectedCount', { n: returns.filter(r => selectedIds.includes(r.id)).length })}</span>
+              <button onClick={() => handleBulk('on')} disabled={bulkLoading} className="bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-400 border border-emerald-600/50 px-3 py-1.5 rounded-lg text-xs font-bold transition-all disabled:opacity-50 flex items-center gap-1.5">
+                {bulkLoading ? <Loader2 className="animate-spin" size={14} /> : <CheckSquare size={14} />} {t('cc.confirmReturnSelected', { n: returns.filter(r => selectedIds.includes(r.id)).length })}
+              </button>
+            </div>
+          )}
           <div className="p-4 space-y-3 max-h-[600px] overflow-y-auto">
             {returns.length === 0 ? (
               <div className="text-center text-[#a8a19b] py-8">{t('cc.noOnVacation')}</div>
             ) : (
               returns.map(req => (
                 <div key={req.id} className="bg-[#2a241f] p-4 rounded-lg border border-[#524a43] flex justify-between items-center">
-                  <div>
-                    <div className="font-bold text-[#f4f0ea]">{req.employee_name}</div>
-                    <div className="text-sm text-[#a8a19b] font-mono">{req.employee_number} • {req.rig}</div>
-                    <div className="text-xs text-emerald-400 mt-2 flex flex-col gap-1">
+                  <div className="flex items-start gap-3">
+                    {isHr && (
+                      <input type="checkbox" checked={selectedIds.includes(req.id)} onChange={() => toggleSelect(req.id)} className="mt-1 w-4 h-4 rounded border-[#524a43] bg-[#3a332d] accent-[#d4b896] cursor-pointer" aria-label={req.employee_name} />
+                    )}
+                    <div>
+                      <div className="font-bold text-[#f4f0ea]">{req.employee_name}</div>
+                      <div className="text-sm text-[#a8a19b] font-mono">{req.employee_number} • {req.rig}</div>
+                      <div className="text-xs text-emerald-400 mt-2 flex flex-col gap-1">
                       <span className="flex items-center gap-1"><CalendarDays size={14} /> {t('cc.left')}: {req.actual_start_date}</span>
                       <span>{t('cc.spent', { n: req.days_on_vacation ?? 0 })}</span>
+                      </div>
                     </div>
                   </div>
                   {isHr && (
