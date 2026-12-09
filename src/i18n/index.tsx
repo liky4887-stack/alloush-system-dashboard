@@ -23,8 +23,8 @@ const STRINGS = {
   'tab.timesheet': { ar: 'جدول المواعيد', en: 'Timesheet' },
   'tab.endedVacations': { ar: 'الإجازات المنتهية', en: 'Ended Vacations' },
   'tab.requests': { ar: 'الطلبات', en: 'Requests' },
-  'tab.expiringDocs': { ar: 'التصاريح', en: 'Expiring Soon' },
-  'tab.endedDocs': { ar: 'التصاريح المنتهية', en: 'Expiring Documents' },
+  'tab.expiringDocs': { ar: 'المستندات', en: 'Documents' },
+  'tab.endedDocs': { ar: 'المستندات المنتهية', en: 'Expired Documents' },
   'nav.main': { ar: 'الرئيسية', en: 'Main' },
   'nav.people': { ar: 'الموظفون والإجازات', en: 'People & Leave' },
   'nav.compliance': { ar: 'التصاريح', en: 'Compliance' },
@@ -100,6 +100,10 @@ const STRINGS = {
   // ---- Employees tab ----
   'emp.authEnded': { ar: 'تصريح منتهي', en: 'Authorization ended' },
   'emp.showPhones': { ar: 'عرض أرقام الهواتف', en: 'Show phone numbers' },
+  'emp.sortLabel': { ar: 'ترتيب:', en: 'Sort:' },
+  'emp.sortName': { ar: 'أبجدي (الاسم)', en: 'Alphabetical (name)' },
+  'emp.sortPosition': { ar: 'حسب الوظيفة', en: 'By position' },
+  'emp.sortNumber': { ar: 'حسب الرقم الوظيفي', en: 'By employee number' },
   'emp.exportCsv': { ar: 'تصدير CSV', en: 'Export CSV' },
   'emp.addEmployee': { ar: 'إضافة موظف', en: 'Add employee' },
   'emp.requestAddEmployee': { ar: 'طلب إضافة موظف', en: 'Request employee addition' },
@@ -235,7 +239,7 @@ const STRINGS = {
 
   // ---- Expiring documents ----
   'xd.confirmEnd': { ar: 'هل أنت متأكد من إنهاء تصريح "{name}"؟', en: 'Are you sure you want to end the authorization of "{name}"?' },
-  'xd.title': { ar: 'التصاريح والشهادات الصحية', en: 'Authorizations and health certificates' },
+  'xd.title': { ar: 'المستندات', en: 'Documents' },
   'xd.sorted': { ar: 'مرتبة حسب الأقرب للانتهاء', en: 'Sorted by nearest expiry' },
   'xd.within30': { ar: 'تنتهي خلال 30 يوماً', en: 'Expiring within 30 days' },
   'xd.within60': { ar: 'تنتهي خلال 60 يوماً', en: 'Expiring within 60 days' },
@@ -256,9 +260,9 @@ const STRINGS = {
 
   // ---- Ended documents ----
   'ed.confirmReactivate': { ar: 'هل أنت متأكد من إعادة تفعيل تصريح "{name}"؟', en: 'Are you sure you want to reactivate the authorization of "{name}"?' },
-  'ed.title': { ar: 'التصاريح المنتهية', en: 'Ended authorizations' },
-  'ed.subtitle': { ar: 'الموظفون الذين تم إنهاء تصاريحهم', en: 'Employees whose authorizations were ended' },
-  'ed.empty': { ar: 'لا توجد تصاريح منتهية.', en: 'No ended authorizations.' },
+  'ed.title': { ar: 'المستندات المنتهية', en: 'Expired Documents' },
+  'ed.subtitle': { ar: 'الموظفون الذين انتهت مستنداتهم (تصاريح وشهادات صحية)', en: 'Employees whose documents expired (permits and health certificates)' },
+  'ed.empty': { ar: 'لا توجد مستندات منتهية.', en: 'No expired documents.' },
   'ed.restore': { ar: 'استعادة', en: 'Restore' },
   // ---- Craft layer (palette, toast, charts) ----
   'ui.search': { ar: 'بحث سريع', en: 'Quick search' },
