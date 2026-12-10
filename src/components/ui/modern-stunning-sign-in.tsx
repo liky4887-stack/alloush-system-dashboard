@@ -63,12 +63,12 @@ const SignIn1 = () => {
         <LanguageToggle />
       </div>
 
-      {/* Background Image with Dark Overlay */}
-      <img
+      {/* Only the unthemed fallback uses this image. Hidden images still fetch. */}
+      {!VARIANT && <img
         src="https://cdn.21st.dev/assets/mirror/4a/4a0ed73b8ab76bd427aa70ab124329127f3df27cc7f31223a832ed7d28b3dda4.jpg"
         alt=""
         className="signin-bg absolute inset-0 w-full h-full object-cover opacity-40 pointer-events-none"
-      />
+      />}
       <div className="signin-overlay absolute inset-0 bg-[#2a241f]/60 backdrop-blur-sm pointer-events-none" />
 
       {/* Centered Glass Card */}

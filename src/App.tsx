@@ -3,7 +3,6 @@ import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { Session } from '@supabase/supabase-js';
 import TabBar from '@/components/TabBar';
 import SignIn1 from '@/components/ui/modern-stunning-sign-in';
-import { GlassReveal21st } from '@/components/ui/liquid-glass-logo-reveal';
 import { glassStyles } from '@/components/ui/adjustable-glass-dashboard';
 import { LogOut } from 'lucide-react';
 import { Tab, Employee } from '@/types';
@@ -17,6 +16,7 @@ import { watchTables } from '@/lib/realtimeHub';
 import { createSingleFlight, withBackoff } from '@/lib/loadGuard';
 import { EMPLOYEE_COLUMNS } from '@/lib/columns';
 import { useLang, StringKey } from '@/i18n';
+import { COMPACT_RENDERING, useMediaMatch } from '@/variants/useMediaMatch';
 
 const TAB_TITLE_KEYS: Record<Tab, StringKey> = {
   'overview': 'tab.overview',
@@ -29,6 +29,8 @@ const TAB_TITLE_KEYS: Record<Tab, StringKey> = {
   'expiring-docs': 'tab.expiringDocs',
   'ended-docs': 'tab.endedDocs',
 };
+
+const GlassReveal21st = lazy(() => import('@/components/ui/liquid-glass-logo-reveal'));
 
 // Each tab is its own chunk, loaded when first opened (smaller first download).
 const OverviewTab = lazy(() => import('@/components/overview/OverviewTab'));
@@ -60,6 +62,7 @@ const employeeLoad = createSingleFlight<void>();
 
 export default function App() {
   const { t } = useLang();
+  const compactOrReduced = useMediaMatch(`${COMPACT_RENDERING}, (prefers-reduced-motion: reduce)`);
   const [activeTab, setActiveTab] = useState<Tab>('overview');
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<{ role: string; rig: string | null } | null>(null);
@@ -158,10 +161,16 @@ export default function App() {
 
   if (!session) return <SignIn1 />;
   if (loading || !profile) {
-    // Splash panel takes the current page background so no odd-colored square
-    // shows around the logo while data loads (owner request 2026-12-09).
+    const staticLoading = (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4" role="status">
+        <img src="/brand-logo.png" alt="" width="64" height="64" className="rounded-full" />
+        <span className="text-sm text-foreground opacity-80">{t('app.loading')}</span>
+      </div>
+    );
+    if (compactOrReduced) return staticLoading;
+    // Preserve the desktop splash and its background when motion is allowed.
     const splashBg = (typeof document !== 'undefined' && getComputedStyle(document.documentElement).getPropertyValue('--v-bg').trim()) || '#0e1a26';
-    return <div className="min-h-screen bg-background flex justify-center items-center"><GlassReveal21st className="h-[80vh] w-full max-w-lg" background={splashBg} logoColor="#f4f0ea" look="dark" /></div>;
+    return <Suspense fallback={staticLoading}><div className="min-h-screen bg-background flex justify-center items-center"><GlassReveal21st className="h-[80vh] w-full max-w-lg" background={splashBg} logoColor="#f4f0ea" look="dark" /></div></Suspense>;
   }
 
   const isHr = profile.role === 'HR';

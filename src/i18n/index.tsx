@@ -9,6 +9,7 @@ const STRINGS = {
   'app.rigSupervisor': { ar: 'مشرف {rig}', en: '{rig} Supervisor' },
   'app.welcomeBack': { ar: 'مرحباً بعودتك، {name}', en: 'Welcome back, {name}' },
   'app.hrAdmin': { ar: 'مسؤول الموارد البشرية', en: 'HR Admin' },
+  'app.loading': { ar: 'جارٍ تحميل لوحة التحكم…', en: 'Loading dashboard…' },
   'app.signOut': { ar: 'خروج', en: 'Sign out' },
   'app.degraded': { ar: 'تعذر تحديث البيانات الآن، نعرض آخر بيانات محفوظة. سنحاول مرة أخرى تلقائياً.', en: 'Could not refresh right now. Showing the last saved data. Retrying automatically.' },
   'app.liveFooter': { ar: 'جميع البيانات مباشرة من Supabase', en: 'All data is live from Supabase' },
