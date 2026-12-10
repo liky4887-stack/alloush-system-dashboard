@@ -2,6 +2,7 @@ import { LiquidNavbar, LiquidNavItem } from '@/components/ui/liquid-glass-navbar
 import { LayoutDashboard, Users, Palmtree, UserPlus, ShieldAlert, ShieldX, PlaneTakeoff, ClipboardList } from 'lucide-react';
 import type { Tab } from '@/types';
 import { useLang } from '@/i18n';
+import { useMediaMatch } from '@/variants/useMediaMatch';
 
 interface TabBarProps {
   active: Tab;
@@ -11,6 +12,7 @@ interface TabBarProps {
 
 export default function TabBar({ active, onChange, isHr }: TabBarProps) {
   const { t } = useLang();
+  const showDesktopNav = useMediaMatch('(min-width: 768px)');
   const tabItems: { id: Tab; label: string; icon: React.ReactNode }[] = [
     ...(isHr ? [{ id: 'overview' as Tab, label: t('tab.overview'), icon: <LayoutDashboard size={18} /> }] : []),
     { id: 'crew-change', label: t('tab.crewChange'), icon: <PlaneTakeoff size={18} /> },
@@ -52,7 +54,7 @@ export default function TabBar({ active, onChange, isHr }: TabBarProps) {
         ))}
       </div>
 
-      <div className="hidden md:block max-w-full overflow-x-auto hide-scrollbar">
+      {showDesktopNav && <div className="hidden md:block max-w-full overflow-x-auto hide-scrollbar">
         <LiquidNavbar
           items={liquidItems}
           active={activeIndex !== -1 ? activeIndex : 0}
@@ -60,7 +62,7 @@ export default function TabBar({ active, onChange, isHr }: TabBarProps) {
           tone="dark"
           sound={true}
         />
-      </div>
+      </div>}
     </div>
   );
 }

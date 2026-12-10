@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useLang } from '@/i18n';
+import { COMPACT_RENDERING, useMediaMatch } from './useMediaMatch';
 // Loaded on demand: the particles engine is ~100 KB and is not needed to show the first screen.
 const SkySparkles = lazy(() => import('./SkySparkles'));
 import { drawSlide, SLIDE_COUNT } from './luminaSlides';
@@ -56,6 +57,8 @@ void main(){
 
 export default function LuminaBackdrop({ tone, prominent = false, ownPhoto = false, plain = false }: { tone: 'dark' | 'light'; prominent?: boolean; ownPhoto?: boolean; plain?: boolean }) {
   const { lang } = useLang();
+  const compact = useMediaMatch(COMPACT_RENDERING);
+  const stillPhoto = ownPhoto && compact;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const count = ownPhoto ? 1 : SLIDE_COUNT;
   const goRef = useRef<(i: number) => void>(() => {});
@@ -140,7 +143,7 @@ export default function LuminaBackdrop({ tone, prominent = false, ownPhoto = fal
     const onVis = () => { if (document.hidden) window.clearTimeout(timer); else if (!busy) schedule(); };
     document.addEventListener('visibilitychange', onVis); window.addEventListener('resize', resize);
     return () => { alive = false; cancelAnimationFrame(raf); window.clearTimeout(timer); document.removeEventListener('visibilitychange', onVis); window.removeEventListener('resize', resize); };
-  }, [ownPhoto, count, plain]);
+  }, [ownPhoto, count, plain, stillPhoto]);
 
   const [title, desc] = SLIDES[shown][lang];
   const words = (s: string, base: number) => s.split(' ').map((wd, i) => (
@@ -149,9 +152,11 @@ export default function LuminaBackdrop({ tone, prominent = false, ownPhoto = fal
 
   return (
     <div className={`lumina lumina--${tone}${prominent ? ' lumina--hero' : ''}`} aria-hidden="true">
-      <canvas ref={canvasRef} className="lumina-canvas" />
+      {stillPhoto
+        ? <img className="lumina-photo" src={plain ? '/slides/own-plain.jpg' : '/slides/own.jpg'} alt="" />
+        : <canvas ref={canvasRef} className="lumina-canvas" />}
       <div className="lumina-scrim" />
-      {ownPhoto && <Suspense fallback={null}><SkySparkles /></Suspense>}
+      {ownPhoto && !compact && <Suspense fallback={null}><SkySparkles /></Suspense>}
       <div className={`lumina-caption${textIn ? ' is-in' : ''}`}>
         {!ownPhoto && <div className="lumina-count" dir="ltr"><b>{String(idx + 1).padStart(2, '0')}</b><span> / {String(SLIDE_COUNT).padStart(2, '0')}</span></div>}
         <div className="lumina-title">{words(title, 0)}</div>
