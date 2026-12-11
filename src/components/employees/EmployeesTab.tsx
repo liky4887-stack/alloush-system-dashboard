@@ -327,7 +327,7 @@ export default function EmployeesTab({ employees, onRefresh, isHr, userRig, init
           {rigEmployees.map(emp => {
             const hasActiveRequest = activeVacations.includes(emp.employee_number);
             return (
-              <tr key={emp.id} className={`transition-colors ${selectedIds.includes(emp.id) ? 'bg-[#524a43]/30' : 'bg-[#2a241f] hover:bg-[#4a4038]'}`}>
+              <tr key={emp.id} data-selected={selectedIds.includes(emp.id) || undefined} className={`transition-colors ${selectedIds.includes(emp.id) ? 'bg-[#524a43]/30' : 'bg-[#2a241f] hover:bg-[#4a4038]'}`}>
                 {isHr && (
                   <td className="px-4 py-4 text-center">
                     <input 

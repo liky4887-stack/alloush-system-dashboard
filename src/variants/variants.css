@@ -728,3 +728,14 @@ html[data-variant="c"] .c-brandmark { display: none; }
   html[data-variant="c"] .c-page-in,
   html[data-variant="c"] .c-watermark { animation: none; }
 }
+
+/* Native scroll: avoid a page-height mask and gradient textures per table row. */
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+  html[data-variant="c"] .v-pane { background: rgba(29,42,63,.78); }
+  html[data-variant="c"] .v-pane::before { -webkit-mask: none; mask: none; }
+  html[data-variant="c"] .v-body { animation: none; }
+  html[data-variant="c"] .v-pane :is(tr, td, button) { transition: none; }
+  html[data-variant="c"] .v-pane table tbody tr { background: rgba(31,45,65,.16) !important; }
+  html[data-variant="c"] .v-pane table tbody tr[data-selected="true"] { background: rgba(173,142,96,.25) !important; }
+  html[data-variant="c"] .v-pane table tbody tr:hover { background: rgba(170,192,224,.15) !important; }
+}
