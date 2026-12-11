@@ -136,7 +136,9 @@ export default function App() {
 
   useEffect(() => {
     if (!isSupabaseConfigured || !profile) return;
-    return watchTables(['employees', 'vacation_requests'], () => { fetchData(profile.role, profile.rig); }, { waitMs: 1000 });
+    // Vacation views watch their own table. The employee snapshot only changes
+    // when its own table emits an event (including any side-effect update).
+    return watchTables(['employees'], () => { fetchData(profile.role, profile.rig); }, { waitMs: 1000 });
   }, [profile, fetchData]);
 
 
