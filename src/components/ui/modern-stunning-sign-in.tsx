@@ -1,5 +1,8 @@
 "use client";
 
+import brandLight from '@/assets/brand-logo-light.png';
+import brandOrb from '@/assets/brand-logo.png';
+
 import * as React from "react";
 import { useState } from "react";
 import { supabase } from '@/lib/supabase';
@@ -58,7 +61,7 @@ const SignIn1 = () => {
     <div className="signin-root min-h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#2a241f] px-4 py-10">
 
       {(VARIANT === 'o' || VARIANT === 'c') && <LuminaBackdrop prominent tone="dark" ownPhoto={VARIANT === 'c'} />}
-      {VARIANT === 'c' && <img src="/brand-logo-light.png" className="c-brandmark" alt="" aria-hidden="true" />}
+      {VARIANT === 'c' && <img src={brandLight} className="c-brandmark" alt="" aria-hidden="true" />}
       <div className="absolute top-5 z-20 ltr:right-5 rtl:left-5">
         <LanguageToggle />
       </div>
@@ -76,7 +79,7 @@ const SignIn1 = () => {
 
         {/* Logo Orb */}
         <div className="signin-orb flex items-center justify-center w-[76px] h-[76px] rounded-full bg-white/10 backdrop-blur-md shadow-[inset_0_2px_4px_rgba(255,255,255,0.2),0_4px_12px_rgba(0,0,0,0.3)] border border-white/20">
-          {VARIANT === 'o' || VARIANT === 'c' ? <img className="brand-orb-img" src="/brand-logo.png" alt="Faiad Bergin" /> : <span className="text-xl font-bold text-[#f4f0ea] tracking-widest">H&E</span>}
+          {VARIANT === 'o' || VARIANT === 'c' ? <img className="brand-orb-img" src={brandOrb} alt="Faiad Bergin" /> : <span className="text-xl font-bold text-[#f4f0ea] tracking-widest">H&E</span>}
         </div>
 
         {/* Dynamic Title */}

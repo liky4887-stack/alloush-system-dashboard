@@ -1,3 +1,4 @@
+import brandLight from '@/assets/brand-logo-light.png';
 import TabBar from '@/components/TabBar';
 import { glassStyles } from '@/components/ui/adjustable-glass-dashboard';
 import { ReactNode, useEffect, useState } from 'react';
@@ -238,13 +239,13 @@ export default function VariantLayout({
   return (
     <div className="v-root v-shell" data-v={variant}>
             {glass && <LuminaBackdrop tone="dark" ownPhoto />}
-      {glass && <img src="/brand-logo-light.png" className="c-watermark" alt="" aria-hidden="true" />}
-      {glass && <img src="/brand-logo-light.png" className="c-brandmark" alt="" aria-hidden="true" />}
+      {glass && <img src={brandLight} className="c-watermark" alt="" aria-hidden="true" />}
+      {glass && <img src={brandLight} className="c-brandmark" alt="" aria-hidden="true" />}
       {!glass && <Sidebar groups={groups} active={active} onChange={onChange} roleLabel={roleLabel} email={email} onSignOut={onSignOut} />}
       <div className="v-col">
         <header className="v-header">
           <div className="flex items-center gap-2 min-w-0 text-[13px]">
-            {glass && <img src="/brand-logo-light.png" alt="" className="v-hdr-logo" />}
+            {glass && <img src={brandLight} alt="" className="v-hdr-logo" />}
             <span className="v-muted truncate" dir="ltr">H&amp;E Associate</span>
             <span className="v-muted rtl:rotate-180">/</span>
             <span className="font-semibold truncate">{title}</span>

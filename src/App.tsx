@@ -1,3 +1,4 @@
+import brandOrb from '@/assets/brand-logo.png';
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { Session } from '@supabase/supabase-js';
@@ -163,7 +164,7 @@ export default function App() {
   if (loading || !profile) {
     const staticLoading = (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4" role="status">
-        <img src="/brand-logo.png" alt="" width="64" height="64" className="rounded-full" />
+        <img src={brandOrb} alt="" width="64" height="64" className="rounded-full" />
         <span className="text-sm text-foreground opacity-80">{t('app.loading')}</span>
       </div>
     );

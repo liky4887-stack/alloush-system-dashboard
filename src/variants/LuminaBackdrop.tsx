@@ -1,3 +1,4 @@
+import brandLight from '@/assets/brand-logo-light.png';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useLang } from '@/i18n';
 import { COMPACT_RENDERING, useMediaMatch } from './useMediaMatch';
@@ -131,7 +132,7 @@ export default function LuminaBackdrop({ tone, prominent = false, ownPhoto = fal
     goRef.current = go;
     const schedule = () => { window.clearTimeout(timer); if (reduce || document.hidden) return; timer = window.setTimeout(() => go((current + 1) % count), 6500); };
 
-    const logo = new Image(); logo.src = '/brand-logo-light.png';
+    const logo = new Image(); logo.src = brandLight;
     const start = async () => {
       const imgs = await Promise.all((ownPhoto ? [plain ? '/slides/own-plain.jpg' : '/slides/own.jpg'] : PHOTOS).map(loadImg));
       if (!alive) return;
